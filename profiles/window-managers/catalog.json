@@ -95,7 +95,7 @@
       "source": "https://github.com/DreamMaoMao/mango-config",
       "revision": "6866469775563ceae1ccc88ff048b4fffe753648",
       "license": "no-license-file-found",
-      "notes": "Конфигурация автора MangoWM. Репозиторий не содержит LICENSE; только ссылка для ознакомления, не включать в дистрибутив до разрешения автора."
+      "notes": "README supports manual copy into ~/.config/mango, but the dependency list includes many AUR packages (mangobar-git, dimland-git, swaylock-effects-git and others). No LICENSE file was found. Reference-only; do not redistribute until permission/license and dependency audit are complete."
     },
     {
       "id": "mangowm-alertxsto",
@@ -105,7 +105,7 @@
       "source": "https://github.com/alertxsto/mangowm-dotfiles",
       "revision": "6f1250a6350f5c683283acfef7678cbb51339ed0",
       "license": "MIT",
-      "notes": "Полноценная тема для Arch/CachyOS/Artix с Waybar, mango-notify и Rofi. Проверить зависимости, init-систему и скрипты."
+      "notes": "MIT LICENSE confirmed. Full desktop stack, not a lightweight config-only preset: Waybar, mango-notify, Rofi, Qt Quick utilities, native builds, package/AUR setup and systemd/OpenRC service management. Installer has skip options, but skipping all package/service/build steps leaves integrations incomplete. Keep review-required; never run installer from ISO."
     },
     {
       "id": "mangowm-red-graphite",
@@ -145,7 +145,7 @@
       "source": "https://github.com/UsboKirishima/dots",
       "revision": "70e320a0497414f92b74caa296c825f3f8b57e63",
       "license": "GPL-3.0",
-      "notes": "Минималистичный комплект Sway, Waybar, Kitty, Rofi и SwayNC. Проверить точные зависимости и лицензию включённых ресурсов."
+      "notes": "README describes a Sway/Waybar/Kitty/Rofi/SwayNC setup. GPL-3.0 noted at repository level. Still requires static review of autostart scripts, hardware assumptions, exact dependencies and individual asset licenses, then a clean VM test."
     },
     {
       "id": "sway-red-graphite",
@@ -205,7 +205,7 @@
       "source": "https://github.com/TChanhTinh/openbox-dotfiles",
       "revision": "4e3117763b866435da302ad990e4a1eaff0ea186",
       "license": "GPL-3.0",
-      "notes": "Несколько визуальных режимов с Tint2/Rofi и дополнительными компонентами. Последний commit датирован 2021 годом; проверить совместимость и устаревшие зависимости."
+      "notes": "GPL-3.0 LICENSE present. Personal Openbox/Tint2/Picom/Dunst/Rofi setup; README includes old/deprecated components and legacy Debian/Arch instructions. Review scripts, dependency freshness, fork provenance and separate asset licenses before considering import."
     },
     {
       "id": "openbox-red-graphite",
