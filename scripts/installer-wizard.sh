@@ -74,11 +74,35 @@ if ! bash "$PROFILE_SCRIPT" install "$TARGET" "$TYPE" "$PROFILE" >"$TMP/install.
   dialog --title "Installation failed" --textbox "$TMP/install.log" 22 82
   exit 1
 fi
-dialog --title "Packages installed" --msgbox "The selected package set was installed. Next: configure the display manager and verify the session." 9 72
+dialog --title "Packages installed" --msgbox "The selected package set was installed. Next: create or verify the first user account, configure the display manager and check the session." 9 72
+
+if ! dialog --title "First user account" --inputbox "Choose the username for the installed system:" 10 72 "user" 2>"$TMP/user"; then exit 0; fi
+USERNAME="$(<"$TMP/user")"
+if ! [[ "$USERNAME" =~ ^[a-z_][a-z0-9_-]*[$]?$ ]]; then
+  dialog --title "Invalid username" --msgbox "Use lowercase letters, digits, underscore or hyphen. The first character must be a letter or underscore." 9 76
+  exit 1
+fi
+if ! chroot "$TARGET" id "$USERNAME" >/dev/null 2>&1; then
+  if ! dialog --title "Create password" --insecure --passwordbox "Enter a password (minimum 8 characters):" 10 72 2>"$TMP/password1"; then exit 0; fi
+  if ! dialog --title "Confirm password" --insecure --passwordbox "Enter the same password again:" 10 72 2>"$TMP/password2"; then exit 0; fi
+  PASSWORD="$(<"$TMP/password1")"
+  PASSWORD_CONFIRM="$(<"$TMP/password2")"
+  if [[ "${#PASSWORD}" -lt 8 || "$PASSWORD" != "$PASSWORD_CONFIRM" ]]; then
+    unset PASSWORD PASSWORD_CONFIRM
+    dialog --title "Password error" --msgbox "Passwords do not match or are shorter than 8 characters." 8 68
+    exit 1
+  fi
+  if ! printf '%s\n' "$PASSWORD" | bash "$PROFILE_SCRIPT" create-user "$TARGET" "$USERNAME" >"$TMP/user.log" 2>&1; then
+    unset PASSWORD PASSWORD_CONFIRM
+    dialog --title "User creation failed" --textbox "$TMP/user.log" 18 76
+    exit 1
+  fi
+  unset PASSWORD PASSWORD_CONFIRM
+else
+  printf 'Existing user preserved: %s\n' "$USERNAME" >"$TMP/user.log"
+fi
 
 if [[ "$TYPE" == wm ]]; then
-  if ! dialog --title "Target user" --inputbox "Enter the username already created in the target system:" 10 72 "" 2>"$TMP/user"; then exit 0; fi
-  USERNAME="$(<"$TMP/user")"
   if ! bash "$PROFILE_SCRIPT" configure "$TARGET" wm "$PROFILE" "$USERNAME" >"$TMP/configure.log" 2>&1; then
     dialog --title "Configuration failed" --textbox "$TMP/configure.log" 20 78
     exit 1
