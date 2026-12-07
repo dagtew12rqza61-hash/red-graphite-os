@@ -67,6 +67,7 @@ seed_profile() {
       else
         info "Hyprland creates an example config on first launch; no file copied."
       fi
+      return 0
       ;;
     mangowm)
       source="$(system_file /etc/mango/config.conf)"
