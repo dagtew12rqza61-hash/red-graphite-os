@@ -105,7 +105,7 @@ compgen -G "$TMP/target/home/testuser/.local/state/red-graphite-os/backups/windo
 CHECK="$(PATH="$TMP/bin:$PATH" bash "$SCRIPT" check "$TMP/target" wm sway-vanilla)"
 grep -q 'Session metadata check passed' <<< "$CHECK"
 
-rm -rf "$TMP/target/home/testuser/.config/sway"
+if (( EUID == 0 )); then rm -rf "$TMP/target/home/testuser/.config/sway"; else sudo rm -rf "$TMP/target/home/testuser/.config/sway"; fi
 if (( EUID == 0 )); then
   PATH="$TMP/bin:$PATH" bash "$SCRIPT" configure "$TMP/target" wm sway-test-verified testuser
 else
