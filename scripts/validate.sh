@@ -134,6 +134,7 @@ for item in presets:
             raise SystemExit(f"Verified preset {item['id']} has unsafe config deployment paths")
 print(f"Validated {len(presets)} window-manager presets.")
 PY
+  python3 "$ROOT/scripts/validate-preset-evidence.py" "$ROOT" "$CATALOG"
 fi
 
 if [[ -f "$ROOT/tests/profile-select.sh" ]]; then
