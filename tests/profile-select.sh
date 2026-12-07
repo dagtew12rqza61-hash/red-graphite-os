@@ -46,7 +46,7 @@ exit 0
 PACMAN
 chmod +x "$TMP/bin/pacman"
 printf '[Desktop Entry]\nExec=sway\n' > "$TMP/target/usr/share/wayland-sessions/sway.desktop"
-printf 'testuser:x:1000:1000::/home/testuser:/bin/bash\n' > "$TMP/target/etc/passwd"
+printf 'testuser:x:1000:1000::/home/testuser:/bin/bash\neviluser:x:1001:1001::/home/evil:/bin/bash\n' > "$TMP/target/etc/passwd"
 printf 'mango-default\n' > "$TMP/target/etc/mango/config.conf"
 printf 'existing-user-config\n' > "$TMP/target/home/testuser/.config/sway/config"
 CHECK_OUTPUT="$(PATH="$TMP/bin:$PATH" bash "$SCRIPT" check "$TMP/target" wm sway-vanilla)"
@@ -59,5 +59,18 @@ fi
 grep -q 'Backup created:' <<< "$APPLY_OUTPUT"
 [[ "$(cat "$TMP/target/home/testuser/.config/sway/config")" == existing-user-config ]]
 compgen -G "$TMP/target/home/testuser/.local/state/red-graphite-os/backups/window-managers/*.tar.gz" >/dev/null
+mkdir -p "$TMP/outside-home"
+ln -s "$TMP/outside-home" "$TMP/target/home/evil"
+if (( EUID == 0 )); then
+  if bash "$SCRIPT" apply "$TMP/target" eviluser sway >/dev/null 2>&1; then
+    printf 'Target-home symlink escape was unexpectedly accepted.\n' >&2
+    exit 1
+  fi
+else
+  if sudo bash "$SCRIPT" apply "$TMP/target" eviluser sway >/dev/null 2>&1; then
+    printf 'Target-home symlink escape was unexpectedly accepted.\n' >&2
+    exit 1
+  fi
+fi
 
 printf 'Profile selection tests passed.\n'
