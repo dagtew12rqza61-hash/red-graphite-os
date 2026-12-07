@@ -17,11 +17,14 @@ done
 [[ -f "$PROFILE/airootfs/usr/local/bin/rg-installer" ]] || fail "Missing live installer launcher"
 [[ -f "$PROFILE/airootfs/usr/share/applications/red-graphite-installer.desktop" ]] || fail "Missing live desktop installer entry"
 [[ -f "$PROFILE/airootfs/usr/share/red-graphite-os/scripts/installer-wizard.sh" ]] || fail "Missing staged installer wizard"
+[[ -f "$PROFILE/airootfs/etc/systemd/system/getty@tty1.service.d/override.conf" ]] || fail "Missing live graphical autologin override"
+grep -qx zenity "$PROFILE/packages.x86_64" || fail "Zenity is required for the graphical installer"
 [[ -f "$PROFILE/syslinux/syslinux.cfg" ]] || fail "Missing BIOS syslinux configuration"
 [[ -f "$PROFILE/grub/grub.cfg" ]] || fail "Missing UEFI GRUB configuration"
 
 bash -n "$PROFILE/profiledef.sh"
 bash -n "$PROFILE/airootfs/usr/local/bin/rg-installer"
+bash -n "$PROFILE/airootfs/root/.bash_profile" "$PROFILE/airootfs/root/.xinitrc"
 
 while IFS= read -r manifest; do
   [[ -f "$manifest" ]] || continue
@@ -48,7 +51,7 @@ for script in "$ROOT"/scripts/*.sh "$ROOT"/tests/*.sh; do
 done
 
 if command -v shellcheck >/dev/null 2>&1; then
-  shellcheck "$ROOT/scripts/"*.sh "$ROOT/tests/"*.sh "$ROOT/profile/airootfs/usr/local/bin/rg-installer" "$ROOT/profile/airootfs/usr/share/red-graphite-os/scripts/"*.sh
+  shellcheck "$ROOT/scripts/"*.sh "$ROOT/tests/"*.sh "$ROOT/profile/airootfs/usr/local/bin/rg-installer" "$ROOT/profile/airootfs/usr/share/red-graphite-os/scripts/"*.sh "$ROOT/profile/airootfs/root/.bash_profile" "$ROOT/profile/airootfs/root/.xinitrc"
 else
   printf 'WARN: shellcheck is not installed; skipped shell lint.\n' >&2
 fi
