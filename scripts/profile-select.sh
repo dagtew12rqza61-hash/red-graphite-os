@@ -89,6 +89,27 @@ collect_packages() {
   done < <(read_packages "$(resolve_profile "$kind" "$id")")
 }
 
+expand_packages() {
+  local package expanded
+  local -A seen=()
+  while IFS= read -r package; do
+    [[ -n "$package" ]] || continue
+    expanded="$(pacman -Sgq -- "$package" 2>/dev/null || true)"
+    if [[ -n "$expanded" ]]; then
+      while IFS= read -r item; do
+        [[ -n "$item" && -z "${seen[$item]:-}" ]] || continue
+        seen["$item"]=1
+        printf '%s\n' "$item"
+      done <<< "$expanded"
+    else
+      pacman -Si -- "$package" >/dev/null 2>&1 || fail "Package or group unavailable in configured repositories: $package"
+      [[ -z "${seen[$package]:-}" ]] || continue
+      seen["$package"]=1
+      printf '%s\n' "$package"
+    fi
+  done
+}
+
 display_manager() {
   case "$1:$2" in
     de:kde-plasma|de:lxqt|wm:*) printf '%s\n' sddm.service ;;
@@ -131,9 +152,10 @@ PY
 }
 
 plan_profile() {
-  local kind="$1" id="$2" dm count
+  local kind="$1" id="$2" dm
   local -a packages=()
-  mapfile -t packages < <(collect_packages "$kind" "$id")
+  command -v pacman >/dev/null 2>&1 || fail "pacman is required to resolve package groups"
+  mapfile -t packages < <(collect_packages "$kind" "$id" | expand_packages)
   (("${#packages[@]}" > 0)) || fail "Selected profile has no packages"
   dm="$(display_manager "$kind" "$id")"
   printf 'TYPE: %s\nPROFILE: %s\nDISPLAY_MANAGER: %s\nPACKAGE_COUNT: %s\n' "$kind" "$id" "$dm" "${#packages[@]}"
@@ -148,9 +170,8 @@ install_profile() {
   [[ "$target" == /* && -d "$target" ]] || fail "Target root must be an existing absolute directory"
   command -v pacstrap >/dev/null 2>&1 || fail "pacstrap is required"
   command -v pacman >/dev/null 2>&1 || fail "pacman is required"
-  mapfile -t packages < <(collect_packages "$kind" "$id")
+  mapfile -t packages < <(collect_packages "$kind" "$id" | expand_packages)
   (("${#packages[@]}" > 0)) || fail "Selected profile has no packages"
-  pacman -Si -- "${packages[@]}" >/dev/null || fail "One or more selected packages are unavailable in configured repositories"
   printf 'Installing %s selected packages: %s\n' "${#packages[@]}" "${packages[*]}"
   pacstrap -K "$target" "${packages[@]}"
 }
@@ -158,9 +179,10 @@ install_profile() {
 check_target() {
   local target="$1" kind="$2" id="$3" package found=0 entry pattern
   [[ "$target" == /* && -d "$target" ]] || fail "Target root must be an existing absolute directory"
+  command -v pacman >/dev/null 2>&1 || fail "pacman is required"
   while IFS= read -r package; do
     pacman --root "$target" -Q "$package" >/dev/null 2>&1 || fail "Package is not installed in target: $package"
-  done < <(collect_packages "$kind" "$id")
+  done < <(collect_packages "$kind" "$id" | expand_packages)
   pattern="$(session_pattern "$kind" "$id")"
   local -a session_dirs=("$target/usr/share/xsessions" "$target/usr/share/wayland-sessions")
   for entry in "${session_dirs[@]}"/*.desktop; do
@@ -233,7 +255,9 @@ PY
     mkdir -p "$(dirname "$path")"
     cp -a -- "$config_source" "$path"
   fi
-  chown -R "$uid:$gid" "$home_path/.config" "$home_path/.local/state" 2>/dev/null || true
+  for path in "$home_path/.config" "$home_path/.local/state"; do
+    [[ -d "$path" ]] && chown -R "$uid:$gid" "$path"
+  done
 }
 
 configure_profile() {
