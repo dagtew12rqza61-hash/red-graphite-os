@@ -52,8 +52,11 @@ for preset in catalog.get("presets", []):
     for field in ("tested_at", "tested_by", "qemu_version", "host_arch"):
         if not isinstance(evidence.get(field), str) or not evidence[field].strip():
             fail(f"{preset_id} evidence is missing {field}")
-    if not re.fullmatch(r"[0-9a-f]{40}", str(evidence.get("source_commit", ""))):
-        fail(f"{preset_id} evidence requires a 40-character source_commit")
+    catalog_revision = preset.get("revision")
+    if not re.fullmatch(r"[0-9a-f]{40}", str(catalog_revision or "")):
+        fail(f"{preset_id} must pin a 40-character catalog revision before verification")
+    if evidence.get("source_commit") != catalog_revision:
+        fail(f"{preset_id} evidence source_commit does not match the catalog revision")
     if not re.fullmatch(r"[0-9a-f]{64}", str(evidence.get("iso_sha256", ""))):
         fail(f"{preset_id} evidence requires a 64-character iso_sha256")
 
