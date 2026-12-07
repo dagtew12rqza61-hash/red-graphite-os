@@ -89,7 +89,7 @@ grep -qx 'foot' "$RG_PACSTRAP_LOG"
 grep -qx 'networkmanager' "$RG_PACSTRAP_LOG"
 grep -q 'UUID=test / ext4' "$TMP/target/etc/fstab"
 
-printf 'testuser:x:1000:1000::/home/testuser:/bin/bash\n' > "$TMP/target/etc/passwd"
+printf 'testuser:x:1000:1000::/home/testuser:/bin/bash\neviluser:x:1001:1001::/home/eviluser:/bin/bash\n' > "$TMP/target/etc/passwd"
 printf 'existing-user-config\n' > "$TMP/target/home/testuser/.config/sway/config"
 printf '[Desktop Entry]\nExec=sway\n' > "$TMP/target/usr/share/wayland-sessions/sway.desktop"
 
@@ -112,5 +112,20 @@ else
   sudo env PATH="$TMP/bin:$PATH" RG_SYSTEMCTL_LOG="$RG_SYSTEMCTL_LOG" bash "$SCRIPT" configure "$TMP/target" wm sway-test-verified testuser
 fi
 grep -q 'verified-config' "$TMP/target/home/testuser/.config/sway/config"
+
+
+mkdir -p "$TMP/target/home/eviluser/.local/state" "$TMP/outside-state"
+ln -s "$TMP/outside-state" "$TMP/target/home/eviluser/.local/state/red-graphite-os"
+if (( EUID == 0 )); then
+  if PATH="$TMP/bin:$PATH" bash "$SCRIPT" configure "$TMP/target" wm sway-vanilla eviluser >/dev/null 2>&1; then
+    printf 'Backup path symlink escape was unexpectedly accepted.\n' >&2
+    exit 1
+  fi
+else
+  if sudo env PATH="$TMP/bin:$PATH" RG_SYSTEMCTL_LOG="$RG_SYSTEMCTL_LOG" bash "$SCRIPT" configure "$TMP/target" wm sway-vanilla eviluser >/dev/null 2>&1; then
+    printf 'Backup path symlink escape was unexpectedly accepted.\n' >&2
+    exit 1
+  fi
+fi
 
 printf 'Profile selection tests passed.\n'
