@@ -15,6 +15,7 @@ done
 
 [[ -f "$ROOT/profiles/common/base.packages" ]] || fail "Missing common base package manifest"
 [[ -f "$PROFILE/airootfs/usr/local/bin/rg-installer" ]] || fail "Missing live installer launcher"
+[[ -f "$PROFILE/airootfs/usr/share/applications/red-graphite-installer.desktop" ]] || fail "Missing live desktop installer entry"
 [[ -f "$PROFILE/airootfs/usr/share/red-graphite-os/scripts/installer-wizard.sh" ]] || fail "Missing staged installer wizard"
 [[ -f "$PROFILE/syslinux/syslinux.cfg" ]] || fail "Missing BIOS syslinux configuration"
 [[ -f "$PROFILE/grub/grub.cfg" ]] || fail "Missing UEFI GRUB configuration"
