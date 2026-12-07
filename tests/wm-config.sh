@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+export HOME="$TMP/home"
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_STATE_HOME="$HOME/.local/state"
+export RG_WM_SYSTEM_CONFIG_ROOT="$TMP/system"
+mkdir -p "$HOME" "$RG_WM_SYSTEM_CONFIG_ROOT/etc/mango" "$RG_WM_SYSTEM_CONFIG_ROOT/etc/sway" "$RG_WM_SYSTEM_CONFIG_ROOT/etc/i3" "$RG_WM_SYSTEM_CONFIG_ROOT/etc/xdg/openbox"
+
+printf 'mango-default\n' > "$RG_WM_SYSTEM_CONFIG_ROOT/etc/mango/config.conf"
+printf 'sway-default\n' > "$RG_WM_SYSTEM_CONFIG_ROOT/etc/sway/config"
+printf 'i3-default\n' > "$RG_WM_SYSTEM_CONFIG_ROOT/etc/i3/config"
+printf 'openbox-rc\n' > "$RG_WM_SYSTEM_CONFIG_ROOT/etc/xdg/openbox/rc.xml"
+
+SCRIPT="$ROOT/scripts/wm-config.sh"
+"$SCRIPT" list | grep -qx openbox
+"$SCRIPT" seed mangowm
+"$SCRIPT" seed sway
+"$SCRIPT" seed i3
+"$SCRIPT" seed openbox
+
+[[ "$(cat "$XDG_CONFIG_HOME/mango/config.conf")" == mango-default ]]
+[[ "$(cat "$XDG_CONFIG_HOME/sway/config")" == sway-default ]]
+[[ "$(cat "$XDG_CONFIG_HOME/i3/config")" == i3-default ]]
+[[ "$(cat "$XDG_CONFIG_HOME/openbox/rc.xml")" == openbox-rc ]]
+
+printf 'user-custom\n' > "$XDG_CONFIG_HOME/mango/config.conf"
+"$SCRIPT" seed mangowm
+[[ "$(cat "$XDG_CONFIG_HOME/mango/config.conf")" == user-custom ]]
+
+"$SCRIPT" backup > "$TMP/backup.log"
+ARCHIVE="$(sed -n 's/^.*Backup created: //p' "$TMP/backup.log")"
+[[ -f "$ARCHIVE" ]]
+
+printf 'changed\n' > "$XDG_CONFIG_HOME/mango/config.conf"
+rm -rf "$XDG_CONFIG_HOME/openbox"
+"$SCRIPT" restore "$ARCHIVE"
+[[ "$(cat "$XDG_CONFIG_HOME/mango/config.conf")" == user-custom ]]
+[[ "$(cat "$XDG_CONFIG_HOME/openbox/rc.xml")" == openbox-rc ]]
+
+if "$SCRIPT" restore "$TMP/not-a-backup.tar.gz" >/dev/null 2>&1; then
+  printf 'Restore unexpectedly accepted a missing archive.\n' >&2
+  exit 1
+fi
+
+printf 'Window-manager config tests passed.\n'
