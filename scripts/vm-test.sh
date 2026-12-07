@@ -6,12 +6,13 @@ usage() {
   cat <<'USAGE'
 Usage:
   vm-test.sh create-disk <disk.qcow2> [size]
-  vm-test.sh live <image.iso> [--uefi]
+  vm-test.sh live <image.iso> [--disk <disk.qcow2>] [--uefi]
   vm-test.sh installed <disk.qcow2> [--uefi]
 
 QEMU test profile:
   4 GiB RAM, 2 vCPUs, virtio graphics/network, USB keyboard and tablet mouse.
   KVM is used when available; otherwise QEMU falls back to TCG.
+  The live ISO can attach a persistent qcow2 disk for installation.
   Add --uefi to use OVMF firmware for UEFI boot tests.
 USAGE
 }
@@ -31,18 +32,45 @@ case "$action" in
     qemu-img create -f qcow2 "$disk" "$size"
     ;;
   live|installed)
-    [[ $# -ge 2 && $# -le 3 ]] || fail "$action requires an image path and optional --uefi"
+    [[ $# -ge 2 ]] || fail "$action requires an image path"
     command -v qemu-system-x86_64 >/dev/null 2>&1 || fail "qemu-system-x86_64 is required"
     media="$2"
     [[ -f "$media" ]] || fail "Image not found: $media"
+    shift 2
     uefi=0
-    if [[ "${3:-}" == "--uefi" ]]; then uefi=1; elif [[ $# -eq 3 ]]; then fail "Unknown option: $3"; fi
+    disk=""
+    while (($#)); do
+      case "$1" in
+        --uefi)
+          (( uefi == 0 )) || fail "Duplicate --uefi option"
+          uefi=1
+          shift
+          ;;
+        --disk)
+          [[ "$action" == live ]] || fail "--disk is supported only with live"
+          [[ $# -ge 2 ]] || fail "--disk requires a qcow2 path"
+          [[ -z "$disk" ]] || fail "Duplicate --disk option"
+          disk="$2"
+          [[ -f "$disk" ]] || fail "Disk image not found: $disk"
+          shift 2
+          ;;
+        *)
+          fail "Unknown option: $1"
+          ;;
+      esac
+    done
+
+    if [[ "$action" == installed && -n "$disk" ]]; then
+      fail "Pass the installed disk as the positional image argument"
+    fi
+
     if [[ -w /dev/kvm ]]; then
       accel=(-enable-kvm)
     else
       accel=(-accel tcg)
       printf 'WARN: KVM is unavailable; using software emulation.\n' >&2
     fi
+
     firmware=()
     vars_file=""
     if (( uefi == 1 )); then
@@ -59,6 +87,7 @@ case "$action" in
       cp "$vars" "$vars_file"
       firmware=(-drive "if=pflash,format=raw,readonly=on,file=$code" -drive "if=pflash,format=raw,file=$vars_file")
     fi
+
     common=(
       -machine q35
       -m 4096
@@ -72,12 +101,19 @@ case "$action" in
       -netdev "user,id=net0"
       -device "virtio-net-pci,netdev=net0"
     )
+
     set +e
     if [[ "$action" == live ]]; then
-      qemu-system-x86_64 "${common[@]}" -cdrom "$media" -boot order=d -snapshot
+      disk_args=()
+      snapshot_args=(-snapshot)
+      if [[ -n "$disk" ]]; then
+        disk_args=(-drive "file=$disk,if=virtio,format=qcow2")
+        snapshot_args=()
+      fi
+      qemu-system-x86_64 "${common[@]}" -cdrom "$media" "${disk_args[@]}" -boot order=d "${snapshot_args[@]}"
       status=$?
     else
-      qemu-system-x86_64 "${common[@]}" -drive "file=$media,if=virtio,format=qcow2"
+      qemu-system-x86_64 "${common[@]}" -drive "file=$media,if=virtio,format=qcow2" -boot order=c
       status=$?
     fi
     set -e
