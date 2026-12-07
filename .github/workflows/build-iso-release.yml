@@ -1,6 +1,9 @@
 name: Build and publish ISO
 
 on:
+  push:
+    branches:
+      - feature/installer-wizard-vm-validation
   workflow_dispatch:
     inputs:
       release_tag:
@@ -95,10 +98,10 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.release_tag }}
+          tag_name: ${{ inputs.release_tag || format('build-{0}', github.sha) }}
           target_commitish: ${{ github.sha }}
           name: RED GRAPHITE OS ${{ inputs.release_tag }}
-          prerelease: ${{ inputs.prerelease }}
+          prerelease: true
           generate_release_notes: true
           files: |
             out/*.iso
