@@ -90,7 +90,7 @@ collect_packages() {
 }
 
 expand_packages() {
-  local package expanded
+  local package expanded item
   local -A seen=()
   while IFS= read -r package; do
     [[ -n "$package" ]] || continue
@@ -194,12 +194,16 @@ check_target() {
 }
 
 apply_wm_config() {
-  local target="$1" username="$2" preset_id="$3" wm user_home home_path home_real target_real path found=0 uid gid status config_source config_target
+  local target="$1" username="$2" preset_id="$3" wm user_home home_path home_real target_real path found=0 uid gid status config_source config_target backup
   [[ "$EUID" -eq 0 ]] || fail "configure must run as root"
   [[ "$target" == /* && -d "$target" ]] || fail "Target root must be an existing absolute directory"
   [[ "$username" =~ ^[a-z_][a-z0-9_-]*[$]?$ ]] || fail "Invalid target username"
   target_real="$(realpath -e -- "$target")"
-  IFS=: read -r _ _ uid gid _ user_home _ < <(awk -F: -v user="$username" '$1 == user { print; exit }' "$target_real/etc/passwd")
+  local passwd_entry
+  passwd_entry="$(awk -F: -v user="$username" '$1 == user { print; exit }' "$target_real/etc/passwd")"
+  [[ -n "$passwd_entry" ]] || fail "Target user does not exist: $username"
+  IFS=: read -r _ _ uid gid _ user_home _ <<< "$passwd_entry"
+  [[ "$uid" =~ ^[0-9]+$ && "$gid" =~ ^[0-9]+$ ]] || fail "Invalid target user IDs"
   [[ "$user_home" == /home/* && "$user_home" != *'/../'* && "$user_home" != */.. ]] || fail "Target user must have a home directory under /home"
   home_path="$target_real$user_home"
   mkdir -p "$home_path"
@@ -228,7 +232,6 @@ PY
   done
   if (( found == 1 )); then
     HOME="$home_path" XDG_CONFIG_HOME="$home_path/.config" XDG_STATE_HOME="$home_path/.local/state" RG_WM_SYSTEM_CONFIG_ROOT="$target_real" bash "$ROOT/scripts/wm-config.sh" backup
-    local backup
     backup="$(find "$home_path/.local/state/red-graphite-os/backups/window-managers" -maxdepth 1 -type f -name 'wm-config-*.tar.gz' -printf '%T@ %p\n' | sort -nr | head -n1 | cut -d' ' -f2-)"
     [[ -n "$backup" ]] && chown "$uid:$gid" "$backup" && chmod 600 "$backup"
   fi
@@ -251,13 +254,42 @@ print(src, target)
 PY
 )
     path="$home_path/$config_target"
-    [[ ! -e "$path" && ! -L "$path" ]] || fail "Preset target exists after backup; refusing to overwrite: $path"
+    rm -rf -- "$path"
     mkdir -p "$(dirname "$path")"
     cp -a -- "$config_source" "$path"
   fi
-  for path in "$home_path/.config" "$home_path/.local/state"; do
-    [[ -d "$path" ]] && chown -R "$uid:$gid" "$path"
-  done
+  case "$wm" in
+    hyprland) path="$home_path/.config/hypr" ;;
+    mangowm) path="$home_path/.config/mango" ;;
+    sway) path="$home_path/.config/sway" ;;
+    i3) path="$home_path/.config/i3" ;;
+    openbox) path="$home_path/.config/openbox" ;;
+  esac
+  [[ ! -e "$path" ]] || chown -R "$uid:$gid" "$path"
+}
+
+
+create_user() {
+  local target="$1" username="$2" password
+  [[ "$EUID" -eq 0 ]] || fail "create-user must run as root"
+  [[ "$target" == /* && -d "$target" ]] || fail "Target root must be an existing absolute directory"
+  [[ "$username" =~ ^[a-z_][a-z0-9_-]*[$]?$ ]] || fail "Invalid username"
+  [[ -x "$target/usr/bin/useradd" && -x "$target/usr/bin/chpasswd" ]] || fail "Base system is not installed in target root"
+  if chroot "$target" id "$username" >/dev/null 2>&1; then
+    printf 'User already exists; left unchanged: %s\n' "$username"
+    return 0
+  fi
+  IFS= read -r -s password || fail "Password input is required"
+  [[ "${#password}" -ge 8 ]] || fail "Password must contain at least 8 characters"
+  printf '\n'
+  chroot "$target" useradd -m -G wheel,audio,video,storage -s /bin/bash "$username"
+  printf '%s:%s\n' "$username" "$password" | chroot "$target" chpasswd
+  unset password
+  mkdir -p "$target/etc/sudoers.d"
+  printf '%%wheel ALL=(ALL:ALL) ALL\n' > "$target/etc/sudoers.d/10-wheel"
+  chmod 440 "$target/etc/sudoers.d/10-wheel"
+  chroot "$target" visudo -cf /etc/sudoers.d/10-wheel >/dev/null || fail "sudoers validation failed"
+  printf 'Created user %s and enabled wheel sudo access.\n' "$username"
 }
 
 configure_profile() {
@@ -283,6 +315,7 @@ Usage:
   profile-select.sh install <target-root> <de|wm> <profile-id>
   profile-select.sh configure <target-root> <de|wm> <profile-id> [username]
   profile-select.sh check <target-root> <de|wm> <profile-id>
+  profile-select.sh create-user <target-root> <username>  # reads password from stdin
 USAGE
 }
 
@@ -293,6 +326,7 @@ case "${1:-}" in
   install) [[ $# -eq 4 ]] || fail "install requires <target-root> <de|wm> <profile-id>"; install_profile "$2" "$3" "$4" ;;
   configure) [[ $# -ge 4 && $# -le 5 ]] || fail "configure requires <target-root> <de|wm> <profile-id> [username]"; configure_profile "$2" "$3" "$4" "${5:-}" ;;
   check) [[ $# -eq 4 ]] || fail "check requires <target-root> <de|wm> <profile-id>"; check_target "$2" "$3" "$4" ;;
+  create-user) [[ $# -eq 3 ]] || fail "create-user requires <target-root> <username>"; create_user "$2" "$3" ;;
   -h|--help|help|"") usage ;;
   *) usage >&2; fail "Unknown command: $1" ;;
 esac
