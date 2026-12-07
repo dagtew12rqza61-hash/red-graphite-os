@@ -13,6 +13,9 @@ for required in profiledef.sh pacman.conf packages.x86_64; do
   [[ -f "$PROFILE/$required" ]] || fail "Missing profile/$required"
 done
 
+[[ -f "$ROOT/profiles/common/base.packages" ]] || fail "Missing common base package manifest"
+[[ -f "$PROFILE/airootfs/usr/local/bin/rg-installer" ]] || fail "Missing live installer launcher"
+[[ -f "$PROFILE/airootfs/usr/share/red-graphite-os/scripts/installer-wizard.sh" ]] || fail "Missing staged installer wizard"
 [[ -f "$PROFILE/syslinux/syslinux.cfg" ]] || fail "Missing BIOS syslinux configuration"
 [[ -f "$PROFILE/grub/grub.cfg" ]] || fail "Missing UEFI GRUB configuration"
 
@@ -43,10 +46,20 @@ for script in "$ROOT"/scripts/*.sh "$ROOT"/tests/*.sh; do
 done
 
 if command -v shellcheck >/dev/null 2>&1; then
-  shellcheck "$ROOT/scripts/"*.sh
+  shellcheck "$ROOT/scripts/"*.sh "$ROOT/tests/"*.sh "$ROOT/profile/airootfs/usr/local/bin/rg-installer"
 else
   printf 'WARN: shellcheck is not installed; skipped shell lint.\n' >&2
 fi
+
+while IFS=: read -r source staged; do
+  cmp -s "$ROOT/$source" "$ROOT/$staged" || fail "Live ISO asset is stale: $staged"
+done <<'ASSETS'
+scripts/profile-select.sh:profile/airootfs/usr/share/red-graphite-os/scripts/profile-select.sh
+scripts/wm-config.sh:profile/airootfs/usr/share/red-graphite-os/scripts/wm-config.sh
+scripts/installer-wizard.sh:profile/airootfs/usr/share/red-graphite-os/scripts/installer-wizard.sh
+profiles/common/base.packages:profile/airootfs/usr/share/red-graphite-os/profiles/common/base.packages
+profiles/window-managers/catalog.json:profile/airootfs/usr/share/red-graphite-os/profiles/window-managers/catalog.json
+ASSETS
 
 
 CATALOG="$ROOT/profiles/window-managers/catalog.json"
@@ -64,7 +77,7 @@ presets = data.get("presets")
 if not isinstance(presets, list):
     raise SystemExit("Window-manager catalog presets must be a list")
 allowed_wms = {"hyprland", "mangowm", "sway", "i3", "openbox"}
-allowed_statuses = {"vanilla", "candidate", "review-required", "planned"}
+allowed_statuses = {"vanilla", "verified", "candidate", "review-required", "planned"}
 ids = []
 for item in presets:
     if not isinstance(item, dict):
@@ -92,8 +105,17 @@ for item in presets:
             for line in manifest_path.read_text(encoding="utf-8").splitlines()
             if line.strip() and not line.lstrip().startswith("#")
         ]
-        if len(packages) != 1:
-            raise SystemExit(f"Vanilla manifest for {item['id']} must contain exactly one upstream WM package")
+        expected = {"hyprland": "hyprland", "mangowm": "mangowm", "sway": "sway", "i3": "i3-wm", "openbox": "openbox"}[item["wm"]]
+        if not packages or packages[0] != expected:
+            raise SystemExit(f"Vanilla manifest for {item['id']} must start with upstream package {expected}")
+    if item["status"] == "verified":
+        source = item.get("config_source")
+        target = item.get("config_target")
+        if not source or not target:
+            raise SystemExit(f"Verified preset {item['id']} requires config_source and config_target")
+        source_path = path.parent.parent.parent / source
+        if not source_path.is_dir() or target not in {".config/hypr", ".config/mango", ".config/sway", ".config/i3", ".config/openbox"}:
+            raise SystemExit(f"Verified preset {item['id']} has unsafe config deployment paths")
 print(f"Validated {len(presets)} window-manager presets.")
 PY
 fi
