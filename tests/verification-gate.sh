@@ -31,10 +31,33 @@ cat > "$TMP/evidence/preset.json" <<'JSON'
 }
 JSON
 cat > "$TMP/catalog.json" <<'JSON'
-{"presets":[{"id":"sway-demo","status":"verified","verification_evidence":"evidence/preset.json"}]}
+{"presets":[{"id":"sway-demo","status":"verified","revision":"0123456789abcdef0123456789abcdef01234567","verification_evidence":"evidence/preset.json"}]}
 JSON
 
 python3 "$ROOT/scripts/validate-preset-evidence.py" "$TMP" "$TMP/catalog.json"
+
+python3 - "$TMP/catalog.json" <<'PY'
+import json
+import pathlib
+import sys
+path = pathlib.Path(sys.argv[1])
+data = json.loads(path.read_text())
+data["presets"][0]["revision"] = "ffffffffffffffffffffffffffffffffffffffff"
+path.write_text(json.dumps(data))
+PY
+if python3 "$ROOT/scripts/validate-preset-evidence.py" "$TMP" "$TMP/catalog.json" >/dev/null 2>&1; then
+  printf 'Mismatched preset revision was unexpectedly accepted.\n' >&2
+  exit 1
+fi
+python3 - "$TMP/catalog.json" <<'PY'
+import json
+import pathlib
+import sys
+path = pathlib.Path(sys.argv[1])
+data = json.loads(path.read_text())
+data["presets"][0]["revision"] = "0123456789abcdef0123456789abcdef01234567"
+path.write_text(json.dumps(data))
+PY
 
 python3 - "$TMP/evidence/preset.json" <<'PY'
 import json
