@@ -18,9 +18,10 @@ Run the QEMU launcher with:
 bash scripts/vm-test.sh live out/red-graphite-os.iso
 bash scripts/vm-test.sh live out/red-graphite-os.iso --uefi
 bash scripts/vm-test.sh create-disk /tmp/rg-acceptance.qcow2 32G
+bash scripts/vm-test.sh live out/red-graphite-os.iso --disk /tmp/rg-acceptance.qcow2
 ```
 
-Install the image to the created disk using the live installer, then boot the installed disk:
+The final command above boots the Live ISO with the persistent target disk attached. Partition and mount that disk, run the installer, shut down the VM, then boot the installed disk:
 
 ```bash
 bash scripts/vm-test.sh installed /tmp/rg-acceptance.qcow2
