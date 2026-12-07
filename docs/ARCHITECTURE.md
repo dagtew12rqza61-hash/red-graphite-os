@@ -5,7 +5,7 @@
 1. Profile foundation: Archiso profile, package manifest, build helper, validation, CI.
 2. Live environment: branded session, hardware inventory, network/audio setup, diagnostics.
 3. Installer: graphical guided flow, explicit disk selection, destructive-action confirmation, partition preview, bootloader choice, user creation, logs.
-4. Desktop bundles: KDE Plasma, GNOME, Hyprland, MangoWM, Sway, XFCE, LXQt, Cinnamon, MATE, and i3. Support one or more compatible sessions.
+4. Desktop and window-manager selection: KDE Plasma, GNOME, XFCE, LXQt, Cinnamon, and MATE remain stock upstream installations without project-specific themes or configuration changes. Window managers (Hyprland, MangoWM, Sway, i3, and Openbox) may offer selectable ready-made configurations plus a clean upstream configuration. Preserve upstream defaults, licenses, and attribution; do not run unreviewed third-party installers.
 5. Hardware profiles: Intel/AMD/NVIDIA graphics, firmware, Wi-Fi, Bluetooth, audio, printers, scanners, gamepads, touch devices.
 6. Signed project repository: package signing, key rotation/revocation, mirror metadata, update/rollback policy.
 7. Release engineering: QEMU boot tests, hardware matrix, checksums, signatures, reproducible build metadata.
