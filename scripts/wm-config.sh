@@ -170,7 +170,7 @@ restore_backup() {
         ;;
       *) fail "Refusing to remove unexpected path: $rel" ;;
     esac
-  done < <(tar -tzf "$archive" | awk -F/ 'NF { print $1 "/" $2 }' | sort -u)
+  done < <(tar -tzf "$archive" | awk -F/ '$1 == ".sway" { print ".sway"; next } $1 == ".i3" { print ".i3"; next } $1 == ".config" && NF >= 2 { print $1 "/" $2 }' | sort -u)
 
   tar -xzf "$archive" -C "$HOME" --no-same-owner
   info "Backup restored: $archive"
