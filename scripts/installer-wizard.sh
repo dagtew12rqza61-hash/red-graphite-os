@@ -83,8 +83,8 @@ if ! [[ "$USERNAME" =~ ^[a-z_][a-z0-9_-]*[$]?$ ]]; then
   exit 1
 fi
 if ! chroot "$TARGET" id "$USERNAME" >/dev/null 2>&1; then
-  if ! dialog --title "Create password" --insecure --passwordbox "Enter a password (minimum 8 characters):" 10 72 2>"$TMP/password1"; then exit 0; fi
-  if ! dialog --title "Confirm password" --insecure --passwordbox "Enter the same password again:" 10 72 2>"$TMP/password2"; then exit 0; fi
+  if ! dialog --title "Create password" --passwordbox "Enter a password (minimum 8 characters):" 10 72 2>"$TMP/password1"; then exit 0; fi
+  if ! dialog --title "Confirm password" --passwordbox "Enter the same password again:" 10 72 2>"$TMP/password2"; then exit 0; fi
   PASSWORD="$(<"$TMP/password1")"
   PASSWORD_CONFIRM="$(<"$TMP/password2")"
   if [[ "${#PASSWORD}" -lt 8 || "$PASSWORD" != "$PASSWORD_CONFIRM" ]]; then
