@@ -16,6 +16,9 @@ QEMU test profile:
 USAGE
 }
 
+vars_file=""
+trap '[[ -z "$vars_file" ]] || rm -f "$vars_file"' EXIT
+
 action="${1:-}"
 case "$action" in
   create-disk)
@@ -69,6 +72,7 @@ case "$action" in
       -netdev "user,id=net0"
       -device "virtio-net-pci,netdev=net0"
     )
+    set +e
     if [[ "$action" == live ]]; then
       qemu-system-x86_64 "${common[@]}" -cdrom "$media" -boot order=d -snapshot
       status=$?
@@ -76,7 +80,7 @@ case "$action" in
       qemu-system-x86_64 "${common[@]}" -drive "file=$media,if=virtio,format=qcow2"
       status=$?
     fi
-    [[ -z "$vars_file" ]] || rm -f "$vars_file"
+    set -e
     exit "$status"
     ;;
   -h|--help|help|"") usage ;;
