@@ -51,7 +51,11 @@ printf 'mango-default\n' > "$TMP/target/etc/mango/config.conf"
 printf 'existing-user-config\n' > "$TMP/target/home/testuser/.config/sway/config"
 CHECK_OUTPUT="$(PATH="$TMP/bin:$PATH" bash "$SCRIPT" check "$TMP/target" wm sway-vanilla)"
 grep -q 'Session metadata check passed' <<< "$CHECK_OUTPUT"
-APPLY_OUTPUT="$(PATH="$TMP/bin:$PATH" bash "$SCRIPT" apply "$TMP/target" testuser sway)"
+if (( EUID == 0 )); then
+  APPLY_OUTPUT="$(PATH="$TMP/bin:$PATH" bash "$SCRIPT" apply "$TMP/target" testuser sway)"
+else
+  APPLY_OUTPUT="$(PATH="$TMP/bin:$PATH" sudo bash "$SCRIPT" apply "$TMP/target" testuser sway)"
+fi
 grep -q 'Backup created:' <<< "$APPLY_OUTPUT"
 [[ "$(cat "$TMP/target/home/testuser/.config/sway/config")" == existing-user-config ]]
 compgen -G "$TMP/target/home/testuser/.local/state/red-graphite-os/backups/window-managers/*.tar.gz" >/dev/null
