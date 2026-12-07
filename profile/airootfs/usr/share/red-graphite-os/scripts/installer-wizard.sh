@@ -8,93 +8,82 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
-command -v dialog >/dev/null 2>&1 || fail "dialog is required. Install it in the live ISO."
-[[ -x "$(command -v dialog)" ]] || fail "dialog is not executable"
+run_root() {
+  if (( EUID == 0 )); then "$@"; else sudo "$@"; fi
+}
+
+command -v zenity >/dev/null 2>&1 || fail "zenity is required. Install it in the live ISO."
+command -v sudo >/dev/null 2>&1 || fail "sudo is required."
 [[ -f "$PROFILE_SCRIPT" ]] || fail "Profile backend not found: $PROFILE_SCRIPT"
-[[ "$EUID" -eq 0 ]] || fail "Run the installer as root: sudo rg-installer"
+sudo -v || fail "Administrator authentication failed."
 
-export DIALOGRC="${DIALOGRC:-}"
-dialog --clear --backtitle "RED GRAPHITE OS Installer" --title "RED GRAPHITE OS" --msgbox "Welcome.\n\nChoose one stock desktop environment or one window manager. The installer will show the exact package selection before installing. Existing WM settings are backed up before configuration is applied." 12 76
+zenity --info --title="RED GRAPHITE OS" --width=560 --text="Welcome to RED GRAPHITE OS setup.\n\nChoose exactly one stock desktop environment or one window manager. The installer will show the package list before installation. Existing WM settings are backed up before applying a preset."
 
-dialog --clear --title "Installation type" --menu "Choose one environment type:" 15 72 6 \
-  de "Desktop environment (stock)" \
-  wm "Window manager (Vanilla / verified preset)" 2>"$TMP/type" || exit 0
-TYPE="$(<"$TMP/type")"
+TYPE="$(zenity --list --radiolist --title="Installation type" --text="Choose one environment type:" --width=650 --height=300 --column="Select" --column="ID" --column="Type" TRUE de "Desktop environment (stock)" FALSE wm "Window manager (Vanilla / verified preset)" --print-column=2)" || exit 0
 
 if [[ "$TYPE" == de ]]; then
-  dialog --clear --title "Desktop environment" --menu "Choose exactly one standard DE. No RED GRAPHITE themes or customizations will be applied." 19 76 8 \
-    kde-plasma "KDE Plasma" \
-    gnome "GNOME" \
-    xfce "XFCE" \
-    lxqt "LXQt" \
-    cinnamon "Cinnamon" \
-    mate "MATE" 2>"$TMP/profile" || exit 0
-  PROFILE="$(<"$TMP/profile")"
+  PROFILE="$(zenity --list --radiolist --title="Desktop environment" --text="Choose exactly one standard DE. RED GRAPHITE will not apply themes, panels, extensions or customizations." --width=700 --height=420 --column="Select" --column="ID" --column="Desktop environment" TRUE kde-plasma "KDE Plasma" FALSE gnome "GNOME" FALSE xfce "XFCE" FALSE lxqt "LXQt" FALSE cinnamon "Cinnamon" FALSE mate "MATE" --print-column=2)" || exit 0
 else
-  dialog --clear --title "Window manager" --menu "Choose one window manager:" 19 76 8 \
-    hyprland "Hyprland (Wayland)" \
-    mangowm "MangoWM (Wayland)" \
-    sway "Sway (Wayland)" \
-    i3 "i3 (X11)" \
-    openbox "Openbox (X11)" 2>"$TMP/wm" || exit 0
-  WM="$(<"$TMP/wm")"
-  python3 - "$CATALOG" "$WM" >"$TMP/presets" <<'PY'
+  WM="$(zenity --list --radiolist --title="Window manager" --text="Choose one window manager:" --width=700 --height=420 --column="Select" --column="ID" --column="Window manager" TRUE hyprland "Hyprland (Wayland)" FALSE mangowm "MangoWM (Wayland)" FALSE sway "Sway (Wayland)" FALSE i3 "i3 (X11)" FALSE openbox "Openbox (X11)" --print-column=2)" || exit 0
+  python3 - "$CATALOG" "$WM" >"$TMP/presets.tsv" <<'PY'
 import json, pathlib, sys
 data=json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
 items=[x for x in data["presets"] if x.get("wm")==sys.argv[2] and x.get("status") in {"vanilla","verified"} and x.get("package_manifest")]
 for x in items:
     if x.get("status")=="verified" and not (x.get("config_source") and x.get("config_target")):
         continue
-    print(x["id"])
-    print(x["name"] + (" [verified]" if x["status"]=="verified" else " [Vanilla]"))
+    label=x["name"] + (" [verified]" if x["status"]=="verified" else " [Vanilla]")
+    print(x["id"] + "\t" + label)
 PY
-  mapfile -t PRESETS < "$TMP/presets"
-  (("${#PRESETS[@]}" >= 2)) || fail "No installable preset exists for $WM"
-  dialog --clear --title "Configuration preset" --menu "Only Vanilla or audited, VM-verified presets are selectable. Unreviewed presets are hidden." 18 78 8 "${PRESETS[@]}" 2>"$TMP/profile" || exit 0
-  PROFILE="$(<"$TMP/profile")"
+  MENU_ARGS=(--list --radiolist --title="Configuration preset" --text="Only Vanilla or audited and VM-verified presets can be installed. Unreviewed presets are not selectable." --width=760 --height=440 --column="Select" --column="Preset ID" --column="Configuration")
+  first=1
+  while IFS=$'\t' read -r preset_id label; do
+    [[ -n "$preset_id" ]] || continue
+    if (( first == 1 )); then MENU_ARGS+=(TRUE "$preset_id" "$label"); first=0; else MENU_ARGS+=(FALSE "$preset_id" "$label"); fi
+  done < "$TMP/presets.tsv"
+  (( first == 0 )) || fail "No installable preset exists for $WM"
+  PROFILE="$(zenity "${MENU_ARGS[@]}" --print-column=2)" || exit 0
   TYPE=wm
 fi
 
 PLAN="$TMP/plan"
-bash "$PROFILE_SCRIPT" plan "$TYPE" "$PROFILE" >"$PLAN" 2>&1 || {
-  dialog --title "Profile validation failed" --textbox "$PLAN" 18 78
+if ! bash "$PROFILE_SCRIPT" plan "$TYPE" "$PROFILE" >"$PLAN" 2>&1; then
+  zenity --error --title="Profile validation failed" --text="$(cat "$PLAN")" --width=700
   exit 1
-}
-dialog --clear --title "Package review" --textbox "$PLAN" 24 82
-if ! dialog --clear --title "Target system" --inputbox "Enter the mounted target root. Default: /mnt" 10 70 "/mnt" 2>"$TMP/target"; then exit 0; fi
-TARGET="$(<"$TMP/target")"
+fi
+zenity --text-info --title="Review packages before installation" --filename="$PLAN" --width=820 --height=640
+
+TARGET="$(zenity --entry --title="Target system" --text="Enter the mounted target root:" --entry-text="/mnt" --width=560)" || exit 0
 [[ "$TARGET" == /* && -d "$TARGET" ]] || {
-  dialog --title "Invalid target" --msgbox "Target root must be an existing absolute directory." 8 64
+  zenity --error --title="Invalid target" --text="Target root must be an existing absolute directory."
   exit 1
 }
 
-if ! dialog --clear --title "Confirm installation" --yesno "Install the selected profile into:\n$TARGET\n\nOnly the common base packages and the selected profile packages will be installed. Dependencies required by pacman will also be resolved. Continue?" 12 76; then exit 0; fi
+if ! zenity --question --title="Confirm installation" --width=560 --text="Install $PROFILE into $TARGET?\n\nOnly the common base packages and the selected profile packages will be installed. Pacman will resolve required dependencies. Continue?"; then exit 0; fi
 
-if ! bash "$PROFILE_SCRIPT" install "$TARGET" "$TYPE" "$PROFILE" >"$TMP/install.log" 2>&1; then
-  dialog --title "Installation failed" --textbox "$TMP/install.log" 22 82
+zenity --info --title="Installing packages" --text="Installation has started. Keep this window open until the operation completes."
+if ! run_root bash "$PROFILE_SCRIPT" install "$TARGET" "$TYPE" "$PROFILE" >"$TMP/install.log" 2>&1; then
+  zenity --text-info --title="Installation failed" --filename="$TMP/install.log" --width=820 --height=600
   exit 1
 fi
-dialog --title "Packages installed" --msgbox "The selected package set was installed. Next: create or verify the first user account, configure the display manager and check the session." 9 72
 
-if ! dialog --title "First user account" --inputbox "Choose the username for the installed system:" 10 72 "user" 2>"$TMP/user"; then exit 0; fi
-USERNAME="$(<"$TMP/user")"
+USERNAME="$(zenity --entry --title="First user account" --text="Choose the username for the installed system:" --entry-text="user" --width=560)" || exit 0
 if ! [[ "$USERNAME" =~ ^[a-z_][a-z0-9_-]*[$]?$ ]]; then
-  dialog --title "Invalid username" --msgbox "Use lowercase letters, digits, underscore or hyphen. The first character must be a letter or underscore." 9 76
+  zenity --error --title="Invalid username" --text="Use lowercase letters, digits, underscore or hyphen. The first character must be a letter or underscore."
   exit 1
 fi
-if ! chroot "$TARGET" id "$USERNAME" >/dev/null 2>&1; then
-  if ! dialog --title "Create password" --passwordbox "Enter a password (minimum 8 characters):" 10 72 2>"$TMP/password1"; then exit 0; fi
-  if ! dialog --title "Confirm password" --passwordbox "Enter the same password again:" 10 72 2>"$TMP/password2"; then exit 0; fi
-  PASSWORD="$(<"$TMP/password1")"
-  PASSWORD_CONFIRM="$(<"$TMP/password2")"
+
+if ! run_root chroot "$TARGET" id "$USERNAME" >/dev/null 2>&1; then
+  PASSWORD="$(zenity --password --title="Create user password")" || exit 0
+  PASSWORD_CONFIRM="$(zenity --password --title="Confirm user password")" || exit 0
   if [[ "${#PASSWORD}" -lt 8 || "$PASSWORD" != "$PASSWORD_CONFIRM" ]]; then
     unset PASSWORD PASSWORD_CONFIRM
-    dialog --title "Password error" --msgbox "Passwords do not match or are shorter than 8 characters." 8 68
+    zenity --error --title="Password error" --text="Passwords do not match or are shorter than 8 characters."
     exit 1
   fi
-  if ! printf '%s\n' "$PASSWORD" | bash "$PROFILE_SCRIPT" create-user "$TARGET" "$USERNAME" >"$TMP/user.log" 2>&1; then
+  if ! printf '%s\n' "$PASSWORD" | run_root bash "$PROFILE_SCRIPT" create-user "$TARGET" "$USERNAME" >"$TMP/user.log" 2>&1; then
     unset PASSWORD PASSWORD_CONFIRM
-    dialog --title "User creation failed" --textbox "$TMP/user.log" 18 76
+    zenity --text-info --title="User creation failed" --filename="$TMP/user.log" --width=760 --height=500
     exit 1
   fi
   unset PASSWORD PASSWORD_CONFIRM
@@ -103,19 +92,20 @@ else
 fi
 
 if [[ "$TYPE" == wm ]]; then
-  if ! bash "$PROFILE_SCRIPT" configure "$TARGET" wm "$PROFILE" "$USERNAME" >"$TMP/configure.log" 2>&1; then
-    dialog --title "Configuration failed" --textbox "$TMP/configure.log" 20 78
+  if ! run_root bash "$PROFILE_SCRIPT" configure "$TARGET" wm "$PROFILE" "$USERNAME" >"$TMP/configure.log" 2>&1; then
+    zenity --text-info --title="Configuration failed" --filename="$TMP/configure.log" --width=760 --height=520
     exit 1
   fi
 else
-  if ! bash "$PROFILE_SCRIPT" configure "$TARGET" de "$PROFILE" >"$TMP/configure.log" 2>&1; then
-    dialog --title "Configuration failed" --textbox "$TMP/configure.log" 20 78
+  if ! run_root bash "$PROFILE_SCRIPT" configure "$TARGET" de "$PROFILE" >"$TMP/configure.log" 2>&1; then
+    zenity --text-info --title="Configuration failed" --filename="$TMP/configure.log" --width=760 --height=520
     exit 1
   fi
 fi
 
-if ! bash "$PROFILE_SCRIPT" check "$TARGET" "$TYPE" "$PROFILE" >"$TMP/check.log" 2>&1; then
-  dialog --title "Session validation failed" --textbox "$TMP/check.log" 18 78
+if ! run_root bash "$PROFILE_SCRIPT" check "$TARGET" "$TYPE" "$PROFILE" >"$TMP/check.log" 2>&1; then
+  zenity --text-info --title="Session validation failed" --filename="$TMP/check.log" --width=760 --height=520
   exit 1
 fi
-dialog --clear --title "Installation stage complete" --msgbox "Selected environment: $PROFILE\n\n$(cat "$TMP/configure.log")\n\n$(cat "$TMP/check.log")\n\nThis confirms package and session metadata only. Boot the installed system in QEMU/VirtualBox and manually test login, desktop, keyboard, mouse and reboot before calling it verified." 17 78
+
+zenity --info --title="Installation stage complete" --width=620 --text="Selected environment: $PROFILE\n\n$(cat "$TMP/configure.log")\n\n$(cat "$TMP/check.log")\n\nPackage and session metadata checks passed. Boot the installed system in QEMU/VirtualBox and manually test login, desktop, keyboard, mouse, network, audio and reboot before calling it verified."
