@@ -70,6 +70,21 @@ for item in presets:
     ids.append(item["id"])
 if len(ids) != len(set(ids)):
     raise SystemExit("Duplicate window-manager preset IDs")
+for item in presets:
+    if item["status"] == "vanilla":
+        manifest = item.get("package_manifest")
+        if not manifest:
+            raise SystemExit(f"Vanilla preset {item['id']} has no package_manifest")
+        manifest_path = path.parent / manifest.removeprefix("profiles/window-managers/")
+        if not manifest_path.is_file():
+            raise SystemExit(f"Missing package manifest for {item['id']}: {manifest}")
+        packages = [
+            line.strip()
+            for line in manifest_path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+        if len(packages) != 1:
+            raise SystemExit(f"Vanilla manifest for {item['id']} must contain exactly one upstream WM package")
 print(f"Validated {len(presets)} window-manager presets.")
 PY
 fi
