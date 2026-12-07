@@ -21,6 +21,7 @@
     "user_data": "Back up existing WM configuration before applying a preset. Never overwrite user configuration without explicit confirmation.",
     "status_values": [
       "vanilla",
+      "verified",
       "candidate",
       "review-required",
       "planned"
