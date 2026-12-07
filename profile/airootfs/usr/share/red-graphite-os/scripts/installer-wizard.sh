@@ -46,6 +46,11 @@ PY
   TYPE=wm
 fi
 
+if ! run_root pacman -Syy --noconfirm >"$TMP/sync.log" 2>&1; then
+  zenity --text-info --title="Repository sync failed" --filename="$TMP/sync.log" --width=760 --height=520
+  exit 1
+fi
+
 PLAN="$TMP/plan"
 if ! bash "$PROFILE_SCRIPT" plan "$TYPE" "$PROFILE" >"$PLAN" 2>&1; then
   zenity --error --title="Profile validation failed" --text="$(cat "$PLAN")" --width=700
