@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "stock_desktops": [
+      "kde-plasma",
+      "gnome",
+      "xfce",
+      "lxqt",
+      "cinnamon",
+      "mate"
+    ],
+    "window_managers": [
+      "hyprland",
+      "mangowm",
+      "sway",
+      "i3",
+      "openbox"
+    ],
+    "install_rule": "A preset must be audited, packaged and tested before it is selectable in the installer.",
+    "upstream_handling": "Keep upstream configuration unchanged where possible. Do not execute remote installer scripts during OS installation. Pin source revisions and preserve licenses, notices and attribution.",
+    "user_data": "Back up existing WM configuration before applying a preset. Never overwrite user configuration without explicit confirmation.",
+    "status_values": [
+      "vanilla",
+      "candidate",
+      "review-required",
+      "planned"
+    ]
+  },
+  "presets": [
+    {
+      "id": "hyprland-vanilla",
+      "wm": "hyprland",
+      "name": "Чистый Hyprland",
+      "status": "vanilla",
+      "source": "https://github.com/hyprwm/Hyprland",
+      "revision": null,
+      "license": "upstream",
+      "notes": "Минимальная upstream-конфигурация; пользователь настраивает окружение самостоятельно.",
+      "package_manifest": "profiles/window-managers/vanilla/hyprland.packages"
+    },
+    {
+      "id": "hyprland-ml4w",
+      "wm": "hyprland",
+      "name": "ML4W",
+      "status": "review-required",
+      "source": "https://github.com/mylinuxforwork/dotfiles",
+      "revision": "543bafd3971c34bbca5d90df9de2237ffe843c7a",
+      "license": "GPL-3.0",
+      "notes": "GPL-3.0 confirmed at pinned revision. README describes ML4W OS as a full desktop environment with a broad app selection; quick install downloads a remote installer. No root install.sh exists at repository root at this revision. Do not bundle as a simple dotfile preset; inspect its actual deployment source, package manifests and bundled assets before reconsidering."
+    },
+    {
+      "id": "hyprland-hyde",
+      "wm": "hyprland",
+      "name": "HyDE",
+      "status": "review-required",
+      "source": "https://github.com/HyDE-Project/HyDE",
+      "revision": "cc824554ac63417d58253ea6764dc0045d963dce",
+      "license": "GPL-3.0",
+      "notes": "GPL-3.0 confirmed at pinned revision. Installer is system-invasive: dependency installation, dotfile deployment, services/theme setup, and documented GRUB/systemd-boot, SDDM and pacman.conf changes. Not suitable for unattended ISO installation; keep reference-only until split into a safe, audited user-level preset."
+    },
+    {
+      "id": "hyprland-end4",
+      "wm": "hyprland",
+      "name": "end-4 / dots-hyprland",
+      "status": "review-required",
+      "source": "https://github.com/end-4/dots-hyprland",
+      "revision": "cbd6bd02f80547431d0e68b095f1d3ae4aeab201",
+      "license": "GPL-3.0",
+      "notes": "GPL-3.0 confirmed at pinned revision. Primarily a Quickshell shell plus Hyprland config; dependency set includes custom illogical-impulse packages and a pinned Quickshell build. setup install installs dependencies, performs system setup and deploys files. Requires isolated testing and package/license audit; do not run setup automatically."
+    },
+    {
+      "id": "hyprland-red-graphite",
+      "wm": "hyprland",
+      "name": "RED GRAPHITE",
+      "status": "planned",
+      "source": "https://github.com/dagtew12rqza61-hash/red-graphite-os",
+      "revision": null,
+      "license": "project-license-pending",
+      "notes": "Собственная конфигурация проекта; будет добавлена отдельно после стабилизации базового набора."
+    },
+    {
+      "id": "mangowm-vanilla",
+      "wm": "mangowm",
+      "name": "Чистый MangoWM",
+      "status": "vanilla",
+      "source": "https://github.com/mangowm/mango",
+      "revision": null,
+      "license": "upstream",
+      "notes": "Базовый конфиг из upstream-пакета без дополнительного оформления.",
+      "package_manifest": "profiles/window-managers/vanilla/mangowm.packages"
+    },
+    {
+      "id": "mangowm-dreammaomao",
+      "wm": "mangowm",
+      "name": "mango-config",
+      "status": "review-required",
+      "source": "https://github.com/DreamMaoMao/mango-config",
+      "revision": "6866469775563ceae1ccc88ff048b4fffe753648",
+      "license": "no-license-file-found",
+      "notes": "README supports manual copy into ~/.config/mango, but the dependency list includes many AUR packages (mangobar-git, dimland-git, swaylock-effects-git and others). No LICENSE file was found. Reference-only; do not redistribute until permission/license and dependency audit are complete."
+    },
+    {
+      "id": "mangowm-alertxsto",
+      "wm": "mangowm",
+      "name": "MangoWM Dotfiles",
+      "status": "review-required",
+      "source": "https://github.com/alertxsto/mangowm-dotfiles",
+      "revision": "6f1250a6350f5c683283acfef7678cbb51339ed0",
+      "license": "MIT",
+      "notes": "MIT LICENSE confirmed. Full desktop stack, not a lightweight config-only preset: Waybar, mango-notify, Rofi, Qt Quick utilities, native builds, package/AUR setup and systemd/OpenRC service management. Installer has skip options, but skipping all package/service/build steps leaves integrations incomplete. Keep review-required; never run installer from ISO."
+    },
+    {
+      "id": "mangowm-red-graphite",
+      "wm": "mangowm",
+      "name": "RED GRAPHITE",
+      "status": "planned",
+      "source": "https://github.com/dagtew12rqza61-hash/red-graphite-os",
+      "revision": null,
+      "license": "project-license-pending",
+      "notes": "Собственная конфигурация проекта; запланирована."
+    },
+    {
+      "id": "sway-vanilla",
+      "wm": "sway",
+      "name": "Чистый Sway",
+      "status": "vanilla",
+      "source": "https://github.com/swaywm/sway",
+      "revision": null,
+      "license": "upstream",
+      "notes": "Стандартная конфигурация Sway.",
+      "package_manifest": "profiles/window-managers/vanilla/sway.packages"
+    },
+    {
+      "id": "sway-antld",
+      "wm": "sway",
+      "name": "Sway + Waybar + Wofi",
+      "status": "review-required",
+      "source": "https://github.com/antl-d/sway-dotfiles",
+      "revision": "49b81c13959ffb2fdbe7de05742d3954b8d73706",
+      "license": "no-license-file-found",
+      "notes": "Комплект Sway, Waybar, Wofi, Mako и Gtklock. Не распространять файлы до подтверждения лицензии."
+    },
+    {
+      "id": "sway-usboki",
+      "wm": "sway",
+      "name": "Minimal Sway",
+      "status": "review-required",
+      "source": "https://github.com/UsboKirishima/dots",
+      "revision": "70e320a0497414f92b74caa296c825f3f8b57e63",
+      "license": "GPL-3.0",
+      "notes": "README describes a Sway/Waybar/Kitty/Rofi/SwayNC setup. GPL-3.0 noted at repository level. Still requires static review of autostart scripts, hardware assumptions, exact dependencies and individual asset licenses, then a clean VM test."
+    },
+    {
+      "id": "sway-red-graphite",
+      "wm": "sway",
+      "name": "RED GRAPHITE",
+      "status": "planned",
+      "source": "https://github.com/dagtew12rqza61-hash/red-graphite-os",
+      "revision": null,
+      "license": "project-license-pending",
+      "notes": "Собственная конфигурация проекта; запланирована."
+    },
+    {
+      "id": "i3-vanilla",
+      "wm": "i3",
+      "name": "Чистый i3",
+      "status": "vanilla",
+      "source": "https://github.com/i3/i3",
+      "revision": null,
+      "license": "upstream",
+      "notes": "Стандартная конфигурация i3.",
+      "package_manifest": "profiles/window-managers/vanilla/i3.packages"
+    },
+    {
+      "id": "i3-feel2code",
+      "wm": "i3",
+      "name": "i3config",
+      "status": "review-required",
+      "source": "https://github.com/feel2code/i3config",
+      "revision": null,
+      "license": "MIT-reported",
+      "notes": "Конфигурация i3/Sway с панелью и уведомлениями. Уточнить текущую доступность репозитория и зафиксировать commit перед импортом."
+    },
+    {
+      "id": "i3-red-graphite",
+      "wm": "i3",
+      "name": "RED GRAPHITE",
+      "status": "planned",
+      "source": "https://github.com/dagtew12rqza61-hash/red-graphite-os",
+      "revision": null,
+      "license": "project-license-pending",
+      "notes": "Собственная конфигурация проекта; запланирована."
+    },
+    {
+      "id": "openbox-vanilla",
+      "wm": "openbox",
+      "name": "Чистый Openbox",
+      "status": "vanilla",
+      "source": "https://github.com/danakj/openbox",
+      "revision": null,
+      "license": "upstream",
+      "notes": "Стандартная конфигурация Openbox.",
+      "package_manifest": "profiles/window-managers/vanilla/openbox.packages"
+    },
+    {
+      "id": "openbox-tchanhtinh",
+      "wm": "openbox",
+      "name": "Openbox Dotfiles",
+      "status": "review-required",
+      "source": "https://github.com/TChanhTinh/openbox-dotfiles",
+      "revision": "4e3117763b866435da302ad990e4a1eaff0ea186",
+      "license": "GPL-3.0",
+      "notes": "GPL-3.0 LICENSE present. Personal Openbox/Tint2/Picom/Dunst/Rofi setup; README includes old/deprecated components and legacy Debian/Arch instructions. Review scripts, dependency freshness, fork provenance and separate asset licenses before considering import."
+    },
+    {
+      "id": "openbox-red-graphite",
+      "wm": "openbox",
+      "name": "RED GRAPHITE",
+      "status": "planned",
+      "source": "https://github.com/dagtew12rqza61-hash/red-graphite-os",
+      "revision": null,
+      "license": "project-license-pending",
+      "notes": "Собственная конфигурация проекта; запланирована."
+    },
+    {
+      "id": "hyprland-tylerdurham",
+      "wm": "hyprland",
+      "name": "TylerDurham / my-hyprland",
+      "status": "review-required",
+      "source": "https://github.com/TylerDurham/my-hyprland",
+      "revision": null,
+      "license": "MIT-reported",
+      "notes": "MIT is reported by the project, but the exact revision and complete license/asset inventory are not pinned. README describes manual dotfile deployment, while install.sh is also present. Large dependency set (Waybar, Rofi, SwayNC, SwayOSD, terminals, browsers, file manager, wallpaper and clipboard tools). Candidate only; do not import or expose as installable until scripts, assets, dependencies and a clean VM test are audited."
+    },
+    {
+      "id": "hyprland-lowband21",
+      "wm": "hyprland",
+      "name": "Lowband21 / hyprdots",
+      "status": "review-required",
+      "source": "https://github.com/Lowband21/hyprdots",
+      "revision": null,
+      "license": "no-license-file-found",
+      "notes": "Manual configuration copy; no turnkey installer. No LICENSE file found at reviewed repository root. Autostart expects eww, cliphist, hyprpaper, hyprpm, udiskie, wl-paste and portal components; includes personal/hardware assumptions. Reference candidate only; do not redistribute without explicit license/permission."
+    },
+    {
+      "id": "i3-quadeer2003",
+      "wm": "i3",
+      "name": "i3wm-minimal-setup",
+      "status": "review-required",
+      "source": "https://github.com/quadeer2003/i3wm-minimal-setup",
+      "revision": null,
+      "license": "no-license-file-found",
+      "notes": "README lists i3, Kitty, Fish, Polybar, Picom, dmenu and pywal; installation instructions use remote shell commands for Bun/NVM. No LICENSE found at reviewed root. Personal desktop setup, not minimal i3-only config. Do not redistribute or automate installation without permission, script audit and dependency review."
+    }
+  ]
+}
