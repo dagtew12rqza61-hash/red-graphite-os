@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "stock_desktops": [
+      "kde-plasma",
+      "gnome",
+      "xfce",
+      "lxqt",
+      "cinnamon",
+      "mate"
+    ],
+    "window_managers": [
+      "hyprland",
+      "mangowm",
+      "sway",
+      "i3",
+      "openbox"
+    ],
+    "install_rule": "A preset must be audited, packaged and tested before it is selectable in the installer.",
+    "upstream_handling": "Keep upstream configuration unchanged where possible. Do not execute remote installer scripts during OS installation. Pin source revisions and preserve licenses, notices and attribution.",
+    "user_data": "Back up existing WM configuration before applying a preset. Never overwrite user configuration without explicit confirmation.",
+    "status_values": [
+      "vanilla",
+      "candidate",
+      "review-required",
+      "planned"
+    ]
+  },
+  "presets": [
+    {
+      "id": "hyprland-vanilla",
+      "wm": "hyprland",
+      "name": "Чистый Hyprland",
+      "status": "vanilla",
+      "source": "https://github.com/hyprwm/Hyprland",
+      "revision": null,
+      "license": "upstream",
+      "notes": "Минимальная upstream-конфигурация; пользователь настраивает окружение самостоятельно."
+    },
+    {
+      "id": "hyprland-ml4w",
+      "wm": "hyprland",
+      "name": "ML4W",
+      "status": "review-required",
+      "source": "https://github.com/mylinuxforwork/dotfiles",
+      "revision": "543bafd3971c34bbca5d90df9de2237ffe843c7a",
+      "license": "GPL-3.0",
+      "notes": "Полноценный DE-подобный рабочий стол с панелями и настройками. Проверить зависимости, установщик и совместимость с текущим Hyprland перед упаковкой."
+    },
+    {
+      "id": "hyprland-hyde",
+      "wm": "hyprland",
+      "name": "HyDE",
+      "status": "review-required",
+      "source": "https://github.com/HyDE-Project/HyDE",
+      "revision": "cc824554ac63417d58253ea6764dc0045d963dce",
+      "license": "GPL-3.0",
+      "notes": "Готовый тематический desktop preset. Проверить все компоненты, скрипты, лицензии ресурсов и совместимость."
+    },
+    {
+      "id": "hyprland-end4",
+      "wm": "hyprland",
+      "name": "end-4 / dots-hyprland",
+      "status": "review-required",
+      "source": "https://github.com/end-4/dots-hyprland",
+      "revision": "cbd6bd02f80547431d0e68b095f1d3ae4aeab201",
+      "license": "GPL-3.0",
+      "notes": "Большая конфигурация с Quickshell. Требует Hyprland 0.55+ либо отдельной совместимой ветки; не ставить без проверки версии."
+    },
+    {
+      "id": "hyprland-red-graphite",
+      "wm": "hyprland",
+      "name": "RED GRAPHITE",
+      "status": "planned",
+      "source": "https://github.com/dagtew12rqza61-hash/red-graphite-os",
+      "revision": null,
+      "license": "project-license-pending",
+      "notes": "Собственная конфигурация проекта; будет добавлена отдельно после стабилизации базового набора."
+    },
+    {
+      "id": "mangowm-vanilla",
+      "wm": "mangowm",
+      "name": "Чистый MangoWM",
+      "status": "vanilla",
+      "source": "https://github.com/mangowm/mango",
+      "revision": null,
+      "license": "upstream",
+      "notes": "Базовый конфиг из upstream-пакета без дополнительного оформления."
+    },
+    {
+      "id": "mangowm-dreammaomao",
+      "wm": "mangowm",
+      "name": "mango-config",
+      "status": "review-required",
+      "source": "https://github.com/DreamMaoMao/mango-config",
+      "revision": "6866469775563ceae1ccc88ff048b4fffe753648",
+      "license": "no-license-file-found",
+      "notes": "Конфигурация автора MangoWM. Репозиторий не содержит LICENSE; только ссылка для ознакомления, не включать в дистрибутив до разрешения автора."
+    },
+    {
+      "id": "mangowm-alertxsto",
+      "wm": "mangowm",
+      "name": "MangoWM Dotfiles",
+      "status": "review-required",
+      "source": "https://github.com/alertxsto/mangowm-dotfiles",
+      "revision": "6f1250a6350f5c683283acfef7678cbb51339ed0",
+      "license": "MIT",
+      "notes": "Полноценная тема для Arch/CachyOS/Artix с Waybar, mango-notify и Rofi. Проверить зависимости, init-систему и скрипты."
+    },
+    {
+      "id": "mangowm-red-graphite",
+      "wm": "mangowm",
+      "name": "RED GRAPHITE",
+      "status": "planned",
+      "source": "https://github.com/dagtew12rqza61-hash/red-graphite-os",
+      "revision": null,
+      "license": "project-license-pending",
+      "notes": "Собственная конфигурация проекта; запланирована."
+    },
+    {
+      "id": "sway-vanilla",
+      "wm": "sway",
+      "name": "Чистый Sway",
+      "status": "vanilla",
+      "source": "https://github.com/swaywm/sway",
+      "revision": null,
+      "license": "upstream",
+      "notes": "Стандартная конфигурация Sway."
+    },
+    {
+      "id": "sway-antld",
+      "wm": "sway",
+      "name": "Sway + Waybar + Wofi",
+      "status": "review-required",
+      "source": "https://github.com/antl-d/sway-dotfiles",
+      "revision": "49b81c13959ffb2fdbe7de05742d3954b8d73706",
+      "license": "no-license-file-found",
+      "notes": "Комплект Sway, Waybar, Wofi, Mako и Gtklock. Не распространять файлы до подтверждения лицензии."
+    },
+    {
+      "id": "sway-usboki",
+      "wm": "sway",
+      "name": "Minimal Sway",
+      "status": "review-required",
+      "source": "https://github.com/UsboKirishima/dots",
+      "revision": "70e320a0497414f92b74caa296c825f3f8b57e63",
+      "license": "GPL-3.0",
+      "notes": "Минималистичный комплект Sway, Waybar, Kitty, Rofi и SwayNC. Проверить точные зависимости и лицензию включённых ресурсов."
+    },
+    {
+      "id": "sway-red-graphite",
+      "wm": "sway",
+      "name": "RED GRAPHITE",
+      "status": "planned",
+      "source": "https://github.com/dagtew12rqza61-hash/red-graphite-os",
+      "revision": null,
+      "license": "project-license-pending",
+      "notes": "Собственная конфигурация проекта; запланирована."
+    },
+    {
+      "id": "i3-vanilla",
+      "wm": "i3",
+      "name": "Чистый i3",
+      "status": "vanilla",
+      "source": "https://github.com/i3/i3",
+      "revision": null,
+      "license": "upstream",
+      "notes": "Стандартная конфигурация i3."
+    },
+    {
+      "id": "i3-feel2code",
+      "wm": "i3",
+      "name": "i3config",
+      "status": "review-required",
+      "source": "https://github.com/feel2code/i3config",
+      "revision": null,
+      "license": "MIT-reported",
+      "notes": "Конфигурация i3/Sway с панелью и уведомлениями. Уточнить текущую доступность репозитория и зафиксировать commit перед импортом."
+    },
+    {
+      "id": "i3-red-graphite",
+      "wm": "i3",
+      "name": "RED GRAPHITE",
+      "status": "planned",
+      "source": "https://github.com/dagtew12rqza61-hash/red-graphite-os",
+      "revision": null,
+      "license": "project-license-pending",
+      "notes": "Собственная конфигурация проекта; запланирована."
+    },
+    {
+      "id": "openbox-vanilla",
+      "wm": "openbox",
+      "name": "Чистый Openbox",
+      "status": "vanilla",
+      "source": "https://github.com/danakj/openbox",
+      "revision": null,
+      "license": "upstream",
+      "notes": "Стандартная конфигурация Openbox."
+    },
+    {
+      "id": "openbox-tchanhtinh",
+      "wm": "openbox",
+      "name": "Openbox Dotfiles",
+      "status": "review-required",
+      "source": "https://github.com/TChanhTinh/openbox-dotfiles",
+      "revision": "4e3117763b866435da302ad990e4a1eaff0ea186",
+      "license": "GPL-3.0",
+      "notes": "Несколько визуальных режимов с Tint2/Rofi и дополнительными компонентами. Последний commit датирован 2021 годом; проверить совместимость и устаревшие зависимости."
+    },
+    {
+      "id": "openbox-red-graphite",
+      "wm": "openbox",
+      "name": "RED GRAPHITE",
+      "status": "planned",
+      "source": "https://github.com/dagtew12rqza61-hash/red-graphite-os",
+      "revision": null,
+      "license": "project-license-pending",
+      "notes": "Собственная конфигурация проекта; запланирована."
+    }
+  ]
+}
