@@ -39,4 +39,39 @@ else
   printf 'WARN: shellcheck is not installed; skipped shell lint.\n' >&2
 fi
 
+
+CATALOG="$ROOT/profiles/window-managers/catalog.json"
+if [[ -f "$CATALOG" ]]; then
+  python3 - "$CATALOG" <<'PY'
+import json
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+data = json.loads(path.read_text(encoding="utf-8"))
+if data.get("schema_version") != 1:
+    raise SystemExit("Unsupported window-manager catalog schema")
+presets = data.get("presets")
+if not isinstance(presets, list):
+    raise SystemExit("Window-manager catalog presets must be a list")
+allowed_wms = {"hyprland", "mangowm", "sway", "i3", "openbox"}
+allowed_statuses = {"vanilla", "candidate", "review-required", "planned"}
+ids = []
+for item in presets:
+    if not isinstance(item, dict):
+        raise SystemExit("Catalog preset must be an object")
+    for field in ("id", "wm", "name", "status", "source", "license"):
+        if not item.get(field):
+            raise SystemExit(f"Catalog preset is missing {field}")
+    if item["wm"] not in allowed_wms:
+        raise SystemExit(f"Unknown window manager: {item['wm']}")
+    if item["status"] not in allowed_statuses:
+        raise SystemExit(f"Unknown preset status: {item['status']}")
+    ids.append(item["id"])
+if len(ids) != len(set(ids)):
+    raise SystemExit("Duplicate window-manager preset IDs")
+print(f"Validated {len(presets)} window-manager presets.")
+PY
+fi
+
 printf 'Validation passed.\n'
