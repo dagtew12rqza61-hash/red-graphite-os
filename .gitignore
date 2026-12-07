@@ -1,0 +1,13 @@
+/out/
+/work/
+/tmp/
+/*.iso
+*.iso.sig
+*.sha256
+*.sha512
+*.log
+*.qcow2
+*.raw
+*.img
+__pycache__/
+*.py[cod]
