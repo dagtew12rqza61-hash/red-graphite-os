@@ -216,6 +216,36 @@
       "revision": null,
       "license": "project-license-pending",
       "notes": "Собственная конфигурация проекта; запланирована."
+    },
+    {
+      "id": "hyprland-tylerdurham",
+      "wm": "hyprland",
+      "name": "TylerDurham / my-hyprland",
+      "status": "review-required",
+      "source": "https://github.com/TylerDurham/my-hyprland",
+      "revision": null,
+      "license": "MIT-reported",
+      "notes": "MIT is reported by the project, but the exact revision and complete license/asset inventory are not pinned. README describes manual dotfile deployment, while install.sh is also present. Large dependency set (Waybar, Rofi, SwayNC, SwayOSD, terminals, browsers, file manager, wallpaper and clipboard tools). Candidate only; do not import or expose as installable until scripts, assets, dependencies and a clean VM test are audited."
+    },
+    {
+      "id": "hyprland-lowband21",
+      "wm": "hyprland",
+      "name": "Lowband21 / hyprdots",
+      "status": "review-required",
+      "source": "https://github.com/Lowband21/hyprdots",
+      "revision": null,
+      "license": "no-license-file-found",
+      "notes": "Manual configuration copy; no turnkey installer. No LICENSE file found at reviewed repository root. Autostart expects eww, cliphist, hyprpaper, hyprpm, udiskie, wl-paste and portal components; includes personal/hardware assumptions. Reference candidate only; do not redistribute without explicit license/permission."
+    },
+    {
+      "id": "i3-quadeer2003",
+      "wm": "i3",
+      "name": "i3wm-minimal-setup",
+      "status": "review-required",
+      "source": "https://github.com/quadeer2003/i3wm-minimal-setup",
+      "revision": null,
+      "license": "no-license-file-found",
+      "notes": "README lists i3, Kitty, Fish, Polybar, Picom, dmenu and pywal; installation instructions use remote shell commands for Bun/NVM. No LICENSE found at reviewed root. Personal desktop setup, not minimal i3-only config. Do not redistribute or automate installation without permission, script audit and dependency review."
     }
   ]
 }
