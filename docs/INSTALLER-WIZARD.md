@@ -2,11 +2,7 @@
 
 ## Installer UI
 
-The live ISO includes a Zenity-based graphical wizard, launched with:
-
-```bash
-rg-installer
-```
+The live ISO includes a Zenity-based graphical wizard. Launch **RED GRAPHITE OS Installer** from the live desktop application menu, or run `rg-installer` from a terminal.
 
 Run it from the live desktop. The wizard requests administrator access through sudo and keeps its GUI in the logged-in user's session.
 
