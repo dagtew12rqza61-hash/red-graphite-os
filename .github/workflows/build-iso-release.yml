@@ -40,16 +40,6 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
           df -h /
 
-      - name: Enable user namespaces on runner
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          if sysctl -a 2>/dev/null | grep -q '^kernel.unprivileged_userns_clone'; then
-            sudo sysctl -w kernel.unprivileged_userns_clone=1
-          fi
-          sudo sysctl -w user.max_user_namespaces=28633
-          unshare -Ur true
-
       - name: Build ISO in Arch Linux
         shell: bash
         run: |
@@ -59,19 +49,17 @@ jobs:
           docker run --rm --privileged --security-opt seccomp=unconfined --security-opt apparmor=unconfined \
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
+            -e ARCHISO_ALLOW_ROOT=1 \
             -e OUT_DIR=/workspace/out \
             -e WORK_DIR=/tmp/red-graphite-archiso \
             archlinux:latest bash -Eeuo pipefail -c '
-              unshare -Ur true || { echo "ERROR: user namespaces are blocked inside the Arch build container" >&2; exit 1; }
               pacman-key --init
               pacman-key --populate archlinux
               pacman -Sy --noconfirm archlinux-keyring
               pacman -Syu --noconfirm
               pacman -S --needed --noconfirm archiso shellcheck python
-              useradd --create-home --uid 1001 builder
-              chown -R builder:builder /workspace
-              install -d -o builder -g builder /tmp/red-graphite-archiso
-              su - builder -c "cd /workspace && ./scripts/build-iso.sh"
+              install -d -m 0755 /workspace/out /tmp/red-graphite-archiso
+              ./scripts/build-iso.sh
             ' 2>&1 | tee "$GITHUB_WORKSPACE/out/build.log"
 
       - name: Generate checksums and build metadata
