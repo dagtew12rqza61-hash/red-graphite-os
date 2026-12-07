@@ -145,4 +145,8 @@ if [[ -f "$ROOT/tests/wm-config.sh" ]]; then
   bash "$ROOT/tests/wm-config.sh"
 fi
 
+if [[ -f "$ROOT/tests/verification-gate.sh" ]]; then
+  bash "$ROOT/tests/verification-gate.sh"
+fi
+
 printf 'Validation passed.\n'
