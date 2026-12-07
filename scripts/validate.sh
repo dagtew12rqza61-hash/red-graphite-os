@@ -97,4 +97,8 @@ print(f"Validated {len(presets)} window-manager presets.")
 PY
 fi
 
+if [[ -f "$ROOT/tests/wm-config.sh" ]]; then
+  bash "$ROOT/tests/wm-config.sh"
+fi
+
 printf 'Validation passed.\n'
