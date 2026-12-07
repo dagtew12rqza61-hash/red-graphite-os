@@ -76,6 +76,7 @@ case "$1" in
 esac
 CHROOT
 chmod +x "$TMP/bin/"*
+
 SCRIPT="$REPO/scripts/profile-select.sh"
 export RG_PACSTRAP_LOG="$TMP/pacstrap.log"
 export RG_SYSTEMCTL_LOG="$TMP/systemctl.log"
@@ -88,8 +89,9 @@ if bash "$SCRIPT" resolve wm hyprland-ml4w >/dev/null 2>&1; then
   printf 'Unreviewed third-party preset was unexpectedly accepted.\n' >&2
   exit 1
 fi
+
 PLAN="$(PATH="$TMP/bin:$PATH" bash "$SCRIPT" plan wm sway-vanilla)"
-grep -q 'PACKAGE_COUNT: 5' <<< "$PLAN"
+grep -q 'DIRECT_PACKAGE_COUNT: 5' <<< "$PLAN"
 grep -q 'DISPLAY_MANAGER: sddm.service' <<< "$PLAN"
 
 if (( EUID == 0 )); then
@@ -114,19 +116,17 @@ fi
 grep -q 'enable sddm.service' "$RG_SYSTEMCTL_LOG"
 [[ "$(cat "$TMP/target/home/testuser/.config/sway/config")" == existing-user-config ]]
 compgen -G "$TMP/target/home/testuser/.local/state/red-graphite-os/backups/window-managers/*.tar.gz" >/dev/null
-
 CHECK="$(PATH="$TMP/bin:$PATH" bash "$SCRIPT" check "$TMP/target" wm sway-vanilla)"
 grep -q 'Session metadata check passed' <<< "$CHECK"
 
-if (( EUID == 0 )); then rm -rf "$TMP/target/home/testuser/.config/sway"; else sudo rm -rf "$TMP/target/home/testuser/.config/sway"; fi
 if (( EUID == 0 )); then
+  rm -rf "$TMP/target/home/testuser/.config/sway"
   PATH="$TMP/bin:$PATH" bash "$SCRIPT" configure "$TMP/target" wm sway-test-verified testuser
 else
+  sudo rm -rf "$TMP/target/home/testuser/.config/sway"
   sudo env PATH="$TMP/bin:$PATH" RG_SYSTEMCTL_LOG="$RG_SYSTEMCTL_LOG" bash "$SCRIPT" configure "$TMP/target" wm sway-test-verified testuser
 fi
 grep -q 'verified-config' "$TMP/target/home/testuser/.config/sway/config"
-
-
 
 mkdir -p "$TMP/target/usr/bin"
 : > "$TMP/target/usr/bin/useradd"
@@ -140,41 +140,9 @@ fi
 grep -q 'useradd -m -G wheel,audio,video,storage' "$RG_CHROOT_LOG"
 grep -q 'newuser:StrongPass123' "$RG_PASSWORD_LOG"
 if (( EUID == 0 )); then
-  grep -q '^%wheel ALL=(ALL:ALL) ALL
-mkdir -p "$TMP/target/home/eviluser/.local/state" "$TMP/outside-state"
-ln -s "$TMP/outside-state" "$TMP/target/home/eviluser/.local/state/red-graphite-os"
-if (( EUID == 0 )); then
-  if PATH="$TMP/bin:$PATH" bash "$SCRIPT" configure "$TMP/target" wm sway-vanilla eviluser >/dev/null 2>&1; then
-    printf 'Backup path symlink escape was unexpectedly accepted.\n' >&2
-    exit 1
-  fi
+  grep -q '^%wheel ALL=(ALL:ALL) ALL$' "$TMP/target/etc/sudoers.d/10-wheel"
 else
-  if sudo env PATH="$TMP/bin:$PATH" RG_SYSTEMCTL_LOG="$RG_SYSTEMCTL_LOG" bash "$SCRIPT" configure "$TMP/target" wm sway-vanilla eviluser >/dev/null 2>&1; then
-    printf 'Backup path symlink escape was unexpectedly accepted.\n' >&2
-    exit 1
-  fi
-fi
-
-printf 'Profile selection tests passed.\n'
- "$TMP/target/etc/sudoers.d/10-wheel"
-else
-  sudo grep -q '^%wheel ALL=(ALL:ALL) ALL
-mkdir -p "$TMP/target/home/eviluser/.local/state" "$TMP/outside-state"
-ln -s "$TMP/outside-state" "$TMP/target/home/eviluser/.local/state/red-graphite-os"
-if (( EUID == 0 )); then
-  if PATH="$TMP/bin:$PATH" bash "$SCRIPT" configure "$TMP/target" wm sway-vanilla eviluser >/dev/null 2>&1; then
-    printf 'Backup path symlink escape was unexpectedly accepted.\n' >&2
-    exit 1
-  fi
-else
-  if sudo env PATH="$TMP/bin:$PATH" RG_SYSTEMCTL_LOG="$RG_SYSTEMCTL_LOG" bash "$SCRIPT" configure "$TMP/target" wm sway-vanilla eviluser >/dev/null 2>&1; then
-    printf 'Backup path symlink escape was unexpectedly accepted.\n' >&2
-    exit 1
-  fi
-fi
-
-printf 'Profile selection tests passed.\n'
- "$TMP/target/etc/sudoers.d/10-wheel"
+  sudo grep -q '^%wheel ALL=(ALL:ALL) ALL$' "$TMP/target/etc/sudoers.d/10-wheel"
 fi
 [[ "$(stat -c '%a' "$TMP/target/etc/sudoers.d/10-wheel")" == 440 ]]
 
