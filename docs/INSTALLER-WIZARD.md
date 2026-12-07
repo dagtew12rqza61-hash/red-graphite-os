@@ -53,11 +53,12 @@ The QEMU launcher provides virtio graphics/network, USB keyboard and USB tablet 
 bash scripts/vm-test.sh live out/red-graphite-os.iso
 bash scripts/vm-test.sh live out/red-graphite-os.iso --uefi
 bash scripts/vm-test.sh create-disk /tmp/red-graphite-test.qcow2 32G
+bash scripts/vm-test.sh live out/red-graphite-os.iso --disk /tmp/red-graphite-test.qcow2
 bash scripts/vm-test.sh installed /tmp/red-graphite-test.qcow2
 bash scripts/vm-test.sh installed /tmp/red-graphite-test.qcow2 --uefi
 ```
 
-For the installed-system test, install the ISO into the created qcow2 disk first. The launcher does not automate disk partitioning or the OS installation.
+The final command starts the Live ISO with the persistent qcow2 target disk attached. Partition and mount that disk, install the system, shut down the VM, and then boot the installed disk with the `installed` command. The launcher does not automate disk partitioning or the OS installation.
 
 VirtualBox equivalent: 2 CPUs, at least 4 GiB RAM, VMSVGA graphics, USB Tablet pointing device, and a network adapter. Enable EFI when testing the UEFI boot path.
 
