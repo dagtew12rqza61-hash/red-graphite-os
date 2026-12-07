@@ -23,7 +23,7 @@ The selected package set includes the common Arch base and exactly one selected 
 
 1. Select one of six stock desktop environments or one of five window managers.
 2. For a WM, select Vanilla or a preset whose catalog status is `verified` and whose configuration deployment paths pass validation. At present, only Vanilla presets are enabled.
-3. Review the expanded direct package list and display manager before confirming.
+3. Refresh the live ISO's pacman repository databases, then review the expanded direct package list and display manager before confirming.
 4. Install packages, generate `/etc/fstab`, create a user if one does not already exist, enable NetworkManager and the selected display manager, and apply the WM configuration.
 5. Check that the selected packages and a matching session desktop entry exist.
 
