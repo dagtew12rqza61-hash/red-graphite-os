@@ -45,7 +45,7 @@
       "source": "https://github.com/mylinuxforwork/dotfiles",
       "revision": "543bafd3971c34bbca5d90df9de2237ffe843c7a",
       "license": "GPL-3.0",
-      "notes": "Полноценный DE-подобный рабочий стол с панелями и настройками. Проверить зависимости, установщик и совместимость с текущим Hyprland перед упаковкой."
+      "notes": "GPL-3.0 confirmed at pinned revision. README describes ML4W OS as a full desktop environment with a broad app selection; quick install downloads a remote installer. No root install.sh exists at repository root at this revision. Do not bundle as a simple dotfile preset; inspect its actual deployment source, package manifests and bundled assets before reconsidering."
     },
     {
       "id": "hyprland-hyde",
@@ -55,7 +55,7 @@
       "source": "https://github.com/HyDE-Project/HyDE",
       "revision": "cc824554ac63417d58253ea6764dc0045d963dce",
       "license": "GPL-3.0",
-      "notes": "Готовый тематический desktop preset. Проверить все компоненты, скрипты, лицензии ресурсов и совместимость."
+      "notes": "GPL-3.0 confirmed at pinned revision. Installer is system-invasive: dependency installation, dotfile deployment, services/theme setup, and documented GRUB/systemd-boot, SDDM and pacman.conf changes. Not suitable for unattended ISO installation; keep reference-only until split into a safe, audited user-level preset."
     },
     {
       "id": "hyprland-end4",
@@ -65,7 +65,7 @@
       "source": "https://github.com/end-4/dots-hyprland",
       "revision": "cbd6bd02f80547431d0e68b095f1d3ae4aeab201",
       "license": "GPL-3.0",
-      "notes": "Большая конфигурация с Quickshell. Требует Hyprland 0.55+ либо отдельной совместимой ветки; не ставить без проверки версии."
+      "notes": "GPL-3.0 confirmed at pinned revision. Primarily a Quickshell shell plus Hyprland config; dependency set includes custom illogical-impulse packages and a pinned Quickshell build. setup install installs dependencies, performs system setup and deploys files. Requires isolated testing and package/license audit; do not run setup automatically."
     },
     {
       "id": "hyprland-red-graphite",
