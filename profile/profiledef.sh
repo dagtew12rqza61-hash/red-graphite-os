@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# RED GRAPHITE OS Archiso profile
+# shellcheck disable=SC2034
+
+iso_name="red-graphite-os"
+iso_label="REDGRAPH_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
+iso_publisher="RED GRAPHITE OS"
+iso_application="RED GRAPHITE OS Live Environment"
+iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
+install_dir="redgraph"
+arch="x86_64"
+bootmodes=('bios.syslinux' 'uefi.grub')
+pacman_conf="pacman.conf"
+airootfs_image_type="squashfs"
+airootfs_image_tool_options=('-comp' 'xz' '-b' '1M')
+file_permissions=(
+  ["/etc/shadow"]="0:0:400"
+  ["/root"]="0:0:750"
+)
