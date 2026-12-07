@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+trap 'if (( EUID == 0 )); then rm -rf "$TMP"; else sudo rm -rf "$TMP"; fi' EXIT
 REPO="$TMP/repo"
 mkdir -p "$REPO/scripts" "$REPO/tests" "$REPO/profiles/desktops" "$REPO/profiles/window-managers/vanilla" "$TMP/bin" "$TMP/target/usr/share/wayland-sessions" "$TMP/target/etc/mango" "$TMP/target/home/testuser/.config/sway"
 SOURCE_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
