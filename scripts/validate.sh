@@ -29,6 +29,14 @@ while IFS= read -r manifest; do
   done < "$manifest"
 done < <(find "$ROOT/profile" "$ROOT/profiles" -type f -name '*.packages' -print 2>/dev/null | sort)
 
+for desktop in kde-plasma gnome xfce lxqt cinnamon mate; do
+  [[ -f "$ROOT/profiles/desktops/$desktop.packages" ]] || fail "Missing stock desktop manifest: $desktop"
+done
+
+for wm in hyprland mangowm sway i3 openbox; do
+  [[ ! -e "$ROOT/profiles/desktops/$wm.packages" ]] || fail "Window-manager manifest must not live in profiles/desktops: $wm"
+done
+
 for script in "$ROOT"/scripts/*.sh; do
   bash -n "$script"
 done
