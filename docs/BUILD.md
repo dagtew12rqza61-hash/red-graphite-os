@@ -10,11 +10,19 @@ Validate scripts and profile:
 
     ./scripts/validate.sh
 
+Check the build host and free space:
+
+    ./scripts/check-build-host.sh
+
 Build the ISO as a regular user:
 
     ./scripts/build-iso.sh
 
 The build output is placed in out/. The default work directory is /tmp/red-graphite-archiso and can be overridden with WORK_DIR. OUT_DIR can override the output directory.
+
+To create a basic hardware inventory report:
+
+    ./scripts/hardware-report.sh
 
 Before publishing an image:
 - Boot-test legacy BIOS and UEFI in QEMU.
