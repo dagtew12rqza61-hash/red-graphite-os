@@ -60,6 +60,10 @@ cat > "$TMP/bin/systemctl" <<'SYSTEMCTL'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$RG_SYSTEMCTL_LOG"
 SYSTEMCTL
+cat > "$TMP/bin/genfstab" <<'GENFSTAB'
+#!/usr/bin/env bash
+printf 'UUID=test / ext4 defaults 0 1\n'
+GENFSTAB
 chmod +x "$TMP/bin/"*
 SCRIPT="$REPO/scripts/profile-select.sh"
 export RG_PACSTRAP_LOG="$TMP/pacstrap.log"
@@ -83,6 +87,7 @@ fi
 grep -qx "$TMP/target" "$RG_PACSTRAP_LOG"
 grep -qx 'foot' "$RG_PACSTRAP_LOG"
 grep -qx 'networkmanager' "$RG_PACSTRAP_LOG"
+grep -q 'UUID=test / ext4' "$TMP/target/etc/fstab"
 
 printf 'testuser:x:1000:1000::/home/testuser:/bin/bash\n' > "$TMP/target/etc/passwd"
 printf 'existing-user-config\n' > "$TMP/target/home/testuser/.config/sway/config"
