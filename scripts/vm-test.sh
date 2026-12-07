@@ -46,8 +46,8 @@ case "$action" in
       -device qemu-xhci
       -device usb-kbd
       -device usb-tablet
-      -netdev user,id=net0
-      -device virtio-net-pci,netdev=net0
+      -netdev "user,id=net0"
+      -device "virtio-net-pci,netdev=net0"
     )
     if [[ "$action" == live ]]; then
       exec qemu-system-x86_64 "${common[@]}" -cdrom "$media" -boot order=d -snapshot
