@@ -175,8 +175,9 @@ plan_profile() {
   mapfile -t packages < <(collect_packages "$kind" "$id" | expand_packages)
   (("${#packages[@]}" > 0)) || fail "Selected profile has no packages"
   dm="$(display_manager "$kind" "$id")"
-  printf 'TYPE: %s\nPROFILE: %s\nDISPLAY_MANAGER: %s\nPACKAGE_COUNT: %s\n' "$kind" "$id" "$dm" "${#packages[@]}"
-  printf '%s\n' 'PACKAGES:'
+  printf 'TYPE: %s\nPROFILE: %s\nDISPLAY_MANAGER: %s\nDIRECT_PACKAGE_COUNT: %s\n' "$kind" "$id" "$dm" "${#packages[@]}"
+  printf '%s\n' 'DEPENDENCIES: resolved automatically by pacman'
+  printf '%s\n' 'DIRECT PACKAGES:'
   printf '  %s\n' "${packages[@]}"
 }
 
@@ -191,6 +192,18 @@ install_profile() {
   (("${#packages[@]}" > 0)) || fail "Selected profile has no packages"
   printf 'Installing %s selected packages: %s\n' "${#packages[@]}" "${packages[*]}"
   pacstrap -K "$target" "${packages[@]}"
+  command -v genfstab >/dev/null 2>&1 || fail "genfstab is required to write the target fstab"
+  local fstab_tmp
+  fstab_tmp="$(mktemp)"
+  if ! genfstab -U "$target" > "$fstab_tmp" || [[ ! -s "$fstab_tmp" ]]; then
+    rm -f "$fstab_tmp"
+    fail "Failed to generate target /etc/fstab; check that root and boot partitions are mounted"
+  fi
+  if [[ -f "$target/etc/fstab" ]]; then
+    cp -a -- "$target/etc/fstab" "$target/etc/fstab.red-graphite-backup"
+  fi
+  install -m 644 "$fstab_tmp" "$target/etc/fstab"
+  rm -f "$fstab_tmp"
 }
 
 check_target() {
