@@ -16,4 +16,8 @@ airootfs_image_tool_options=('-comp' 'xz' '-b' '1M')
 file_permissions=(
   ["/etc/shadow"]="0:0:400"
   ["/root"]="0:0:750"
+  ["/usr/local/bin/rg-installer"]="0:0:755"
+  ["/usr/share/red-graphite-os/scripts/profile-select.sh"]="0:0:755"
+  ["/usr/share/red-graphite-os/scripts/wm-config.sh"]="0:0:755"
+  ["/usr/share/red-graphite-os/scripts/installer-wizard.sh"]="0:0:755"
 )
