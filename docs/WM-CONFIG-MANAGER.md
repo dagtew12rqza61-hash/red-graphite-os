@@ -23,13 +23,13 @@ Backups are stored under `~/.local/state/red-graphite-os/backups/window-managers
 ## Examples
 
 ```bash
-./scripts/wm-config.sh list
-./scripts/wm-config.sh status
-./scripts/wm-config.sh seed sway
-./scripts/wm-config.sh backup
-./scripts/wm-config.sh restore ~/.local/state/red-graphite-os/backups/window-managers/wm-config-YYYYMMDDTHHMMSSZ-PID.tar.gz
+bash scripts/wm-config.sh list
+bash scripts/wm-config.sh status
+bash scripts/wm-config.sh seed sway
+bash scripts/wm-config.sh backup
+bash scripts/wm-config.sh restore ~/.local/state/red-graphite-os/backups/window-managers/wm-config-YYYYMMDDTHHMMSSZ-PID.tar.gz
 ```
 
 ## Tests
 
-Run `./tests/wm-config.sh` to exercise seeding, non-overwrite behavior, backup, restore, and rejection of missing archives in an isolated temporary home directory.
+Run `bash tests/wm-config.sh` to exercise seeding, non-overwrite behavior, backup, restore, and rejection of missing archives in an isolated temporary home directory.
