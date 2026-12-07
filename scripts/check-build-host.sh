@@ -13,6 +13,9 @@ for command_name in mkarchiso pacman df; do
   command -v "$command_name" >/dev/null 2>&1 || fail "Missing command: $command_name"
 done
 
+command -v unshare >/dev/null 2>&1 || fail "Missing command: unshare"
+unshare -Ur true >/dev/null 2>&1 || fail "Unprivileged user namespaces are unavailable; mkarchiso must run as a regular user with user-namespace support"
+
 pacman -Q archiso >/dev/null 2>&1 || fail "The archiso package is not installed"
 
 available_kib="$(df -Pk "${TMPDIR:-/tmp}" | awk 'NR==2 {print $4}')"
