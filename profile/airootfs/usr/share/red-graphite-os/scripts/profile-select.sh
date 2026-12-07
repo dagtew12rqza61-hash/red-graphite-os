@@ -132,7 +132,24 @@ session_pattern() {
     wm:sway-vanilla) printf '%s\n' 'sway' ;;
     wm:i3-vanilla) printf '%s\n' 'i3' ;;
     wm:openbox-vanilla) printf '%s\n' 'openbox(-session)?' ;;
-    wm:*) printf '%s\n' '.*' ;;
+    wm:*)
+      local wm
+      wm="$(python3 - "$CATALOG" "$2" <<'PY'
+import json, pathlib, sys
+data=json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+matches=[x for x in data["presets"] if x["id"]==sys.argv[2]]
+print(matches[0].get("wm","") if len(matches)==1 else "")
+PY
+)"
+      case "$wm" in
+        hyprland) printf '%s\n' '[Hh]yprland' ;;
+        mangowm) printf '%s\n' 'mango' ;;
+        sway) printf '%s\n' 'sway' ;;
+        i3) printf '%s\n' 'i3' ;;
+        openbox) printf '%s\n' 'openbox(-session)?' ;;
+        *) fail "Unknown window manager in preset: $2" ;;
+      esac
+      ;;
     *) fail "No session validation rule for $1/$2" ;;
   esac
 }
@@ -164,7 +181,7 @@ plan_profile() {
 }
 
 install_profile() {
-  local target="$1" kind="$2" id="$3" package
+  local target="$1" kind="$2" id="$3"
   local -a packages=()
   [[ "$EUID" -eq 0 ]] || fail "install must run as root"
   [[ "$target" == /* && -d "$target" ]] || fail "Target root must be an existing absolute directory"
@@ -236,7 +253,8 @@ PY
     [[ -n "$backup" ]] && chown "$uid:$gid" "$backup" && chmod 600 "$backup"
   fi
   if [[ "$status" == vanilla ]]; then
-    bash "$ROOT/scripts/wm-config.sh" seed "$wm"       HOME="$home_path" XDG_CONFIG_HOME="$home_path/.config" XDG_STATE_HOME="$home_path/.local/state" RG_WM_SYSTEM_CONFIG_ROOT="$target_real"
+    HOME="$home_path" XDG_CONFIG_HOME="$home_path/.config" XDG_STATE_HOME="$home_path/.local/state" RG_WM_SYSTEM_CONFIG_ROOT="$target_real" \
+      bash "$ROOT/scripts/wm-config.sh" seed "$wm"
   else
     read -r config_source config_target < <(python3 - "$CATALOG" "$preset_id" "$ROOT" <<'PY'
 import json, pathlib, sys
