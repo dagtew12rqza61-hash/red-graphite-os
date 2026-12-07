@@ -17,11 +17,11 @@ printf 'i3-default\n' > "$RG_WM_SYSTEM_CONFIG_ROOT/etc/i3/config"
 printf 'openbox-rc\n' > "$RG_WM_SYSTEM_CONFIG_ROOT/etc/xdg/openbox/rc.xml"
 
 SCRIPT="$ROOT/scripts/wm-config.sh"
-"$SCRIPT" list | grep -qx openbox
-"$SCRIPT" seed mangowm
-"$SCRIPT" seed sway
-"$SCRIPT" seed i3
-"$SCRIPT" seed openbox
+bash "$SCRIPT" list | grep -qx openbox
+bash "$SCRIPT" seed mangowm
+bash "$SCRIPT" seed sway
+bash "$SCRIPT" seed i3
+bash "$SCRIPT" seed openbox
 
 [[ "$(cat "$XDG_CONFIG_HOME/mango/config.conf")" == mango-default ]]
 [[ "$(cat "$XDG_CONFIG_HOME/sway/config")" == sway-default ]]
@@ -29,20 +29,20 @@ SCRIPT="$ROOT/scripts/wm-config.sh"
 [[ "$(cat "$XDG_CONFIG_HOME/openbox/rc.xml")" == openbox-rc ]]
 
 printf 'user-custom\n' > "$XDG_CONFIG_HOME/mango/config.conf"
-"$SCRIPT" seed mangowm
+bash "$SCRIPT" seed mangowm
 [[ "$(cat "$XDG_CONFIG_HOME/mango/config.conf")" == user-custom ]]
 
-"$SCRIPT" backup > "$TMP/backup.log"
+bash "$SCRIPT" backup > "$TMP/backup.log"
 ARCHIVE="$(sed -n 's/^.*Backup created: //p' "$TMP/backup.log")"
 [[ -f "$ARCHIVE" ]]
 
 printf 'changed\n' > "$XDG_CONFIG_HOME/mango/config.conf"
 rm -rf "$XDG_CONFIG_HOME/openbox"
-"$SCRIPT" restore "$ARCHIVE"
+bash "$SCRIPT" restore "$ARCHIVE"
 [[ "$(cat "$XDG_CONFIG_HOME/mango/config.conf")" == user-custom ]]
 [[ "$(cat "$XDG_CONFIG_HOME/openbox/rc.xml")" == openbox-rc ]]
 
-if "$SCRIPT" restore "$TMP/not-a-backup.tar.gz" >/dev/null 2>&1; then
+if bash "$SCRIPT" restore "$TMP/not-a-backup.tar.gz" >/dev/null 2>&1; then
   printf 'Restore unexpectedly accepted a missing archive.\n' >&2
   exit 1
 fi
