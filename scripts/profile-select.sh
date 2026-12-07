@@ -130,7 +130,7 @@ install_profile() {
 }
 
 apply_wm_config() {
-  local target="$1" username="$2" wm="$3" user_home home_path path found=0 preset
+  local target="$1" username="$2" wm="$3" user_home home_path home_real target_real path found=0 preset
   [[ "$EUID" -eq 0 ]] || fail "apply must run as root"
   [[ "$target" == /* && -d "$target" ]] || fail "Target root must be an existing absolute directory"
   [[ "$username" =~ ^[a-z_][a-z0-9_-]*[$]?$ ]] || fail "Invalid target username"
@@ -138,10 +138,14 @@ apply_wm_config() {
     hyprland|mangowm|sway|i3|openbox) ;;
     *) fail "Unknown window manager: $wm" ;;
   esac
-  user_home="$(awk -F: -v user="$username" '$1 == user { print $6; exit }' "$target/etc/passwd")"
+  target_real="$(realpath -e -- "$target")"
+  user_home="$(awk -F: -v user="$username" '$1 == user { print $6; exit }' "$target_real/etc/passwd")"
   [[ "$user_home" == /home/* && "$user_home" != *'/../'* && "$user_home" != */.. ]] || fail "Target user must have a home directory under /home"
-  home_path="$target$user_home"
+  home_path="$target_real$user_home"
   mkdir -p "$home_path"
+  home_real="$(realpath -e -- "$home_path")"
+  [[ "$home_real" == "$target_real/home/"* ]] || fail "Target user home resolves outside the target root"
+  home_path="$home_real"
   case "$wm" in
     hyprland) preset=hyprland-vanilla ;;
     mangowm) preset=mangowm-vanilla ;;
@@ -154,9 +158,9 @@ apply_wm_config() {
     if [[ -e "$path" || -L "$path" ]]; then found=1; break; fi
   done
   if (( found == 1 )); then
-    HOME="$home_path" XDG_CONFIG_HOME="$home_path/.config" XDG_STATE_HOME="$home_path/.local/state" RG_WM_SYSTEM_CONFIG_ROOT="$target" bash "$ROOT/scripts/wm-config.sh" backup
+    HOME="$home_path" XDG_CONFIG_HOME="$home_path/.config" XDG_STATE_HOME="$home_path/.local/state" RG_WM_SYSTEM_CONFIG_ROOT="$target_real" bash "$ROOT/scripts/wm-config.sh" backup
   fi
-  HOME="$home_path" XDG_CONFIG_HOME="$home_path/.config" XDG_STATE_HOME="$home_path/.local/state" RG_WM_SYSTEM_CONFIG_ROOT="$target" bash "$ROOT/scripts/wm-config.sh" seed "$wm"
+  HOME="$home_path" XDG_CONFIG_HOME="$home_path/.config" XDG_STATE_HOME="$home_path/.local/state" RG_WM_SYSTEM_CONFIG_ROOT="$target_real" bash "$ROOT/scripts/wm-config.sh" seed "$wm"
 }
 
 usage() {
