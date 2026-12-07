@@ -64,10 +64,24 @@ cat > "$TMP/bin/genfstab" <<'GENFSTAB'
 #!/usr/bin/env bash
 printf 'UUID=test / ext4 defaults 0 1\n'
 GENFSTAB
+cat > "$TMP/bin/chroot" <<'CHROOT'
+#!/usr/bin/env bash
+root="$1"
+shift
+case "$1" in
+  id) exit 1 ;;
+  useradd) printf '%s\n' "$*" >> "$RG_CHROOT_LOG" ;;
+  chpasswd) cat >> "$RG_PASSWORD_LOG" ;;
+  visudo) exit 0 ;;
+  *) exit 2 ;;
+esac
+CHROOT
 chmod +x "$TMP/bin/"*
 SCRIPT="$REPO/scripts/profile-select.sh"
 export RG_PACSTRAP_LOG="$TMP/pacstrap.log"
 export RG_SYSTEMCTL_LOG="$TMP/systemctl.log"
+export RG_CHROOT_LOG="$TMP/chroot.log"
+export RG_PASSWORD_LOG="$TMP/password.log"
 
 [[ "$(bash "$SCRIPT" resolve de kde-plasma | tr '\n' ' ')" == "plasma sddm " ]]
 [[ "$(bash "$SCRIPT" resolve wm sway-vanilla | tr '\n' ' ')" == "sway sddm foot " ]]
@@ -113,6 +127,36 @@ else
 fi
 grep -q 'verified-config' "$TMP/target/home/testuser/.config/sway/config"
 
+
+
+mkdir -p "$TMP/target/usr/bin"
+: > "$TMP/target/usr/bin/useradd"
+: > "$TMP/target/usr/bin/chpasswd"
+chmod +x "$TMP/target/usr/bin/useradd" "$TMP/target/usr/bin/chpasswd"
+if (( EUID == 0 )); then
+  printf 'StrongPass123\n' | PATH="$TMP/bin:$PATH" bash "$SCRIPT" create-user "$TMP/target" newuser
+else
+  printf 'StrongPass123\n' | sudo env PATH="$TMP/bin:$PATH" RG_CHROOT_LOG="$RG_CHROOT_LOG" RG_PASSWORD_LOG="$RG_PASSWORD_LOG" bash "$SCRIPT" create-user "$TMP/target" newuser
+fi
+grep -q 'useradd -m -G wheel,audio,video,storage' "$RG_CHROOT_LOG"
+grep -q 'newuser:StrongPass123' "$RG_PASSWORD_LOG"
+grep -q '^%wheel ALL=(ALL:ALL) ALL "$TMP/outside-state"
+ln -s "$TMP/outside-state" "$TMP/target/home/eviluser/.local/state/red-graphite-os"
+if (( EUID == 0 )); then
+  if PATH="$TMP/bin:$PATH" bash "$SCRIPT" configure "$TMP/target" wm sway-vanilla eviluser >/dev/null 2>&1; then
+    printf 'Backup path symlink escape was unexpectedly accepted.\n' >&2
+    exit 1
+  fi
+else
+  if sudo env PATH="$TMP/bin:$PATH" RG_SYSTEMCTL_LOG="$RG_SYSTEMCTL_LOG" bash "$SCRIPT" configure "$TMP/target" wm sway-vanilla eviluser >/dev/null 2>&1; then
+    printf 'Backup path symlink escape was unexpectedly accepted.\n' >&2
+    exit 1
+  fi
+fi
+
+printf 'Profile selection tests passed.\n'
+ "$TMP/target/etc/sudoers.d/10-wheel"
+[[ "$(stat -c '%a' "$TMP/target/etc/sudoers.d/10-wheel")" == 440 ]]
 
 mkdir -p "$TMP/target/home/eviluser/.local/state" "$TMP/outside-state"
 ln -s "$TMP/outside-state" "$TMP/target/home/eviluser/.local/state/red-graphite-os"
