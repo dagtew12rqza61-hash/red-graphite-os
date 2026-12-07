@@ -35,7 +35,8 @@
       "source": "https://github.com/hyprwm/Hyprland",
       "revision": null,
       "license": "upstream",
-      "notes": "Минимальная upstream-конфигурация; пользователь настраивает окружение самостоятельно."
+      "notes": "Минимальная upstream-конфигурация; пользователь настраивает окружение самостоятельно.",
+      "package_manifest": "profiles/window-managers/vanilla/hyprland.packages"
     },
     {
       "id": "hyprland-ml4w",
@@ -85,7 +86,8 @@
       "source": "https://github.com/mangowm/mango",
       "revision": null,
       "license": "upstream",
-      "notes": "Базовый конфиг из upstream-пакета без дополнительного оформления."
+      "notes": "Базовый конфиг из upstream-пакета без дополнительного оформления.",
+      "package_manifest": "profiles/window-managers/vanilla/mangowm.packages"
     },
     {
       "id": "mangowm-dreammaomao",
@@ -125,7 +127,8 @@
       "source": "https://github.com/swaywm/sway",
       "revision": null,
       "license": "upstream",
-      "notes": "Стандартная конфигурация Sway."
+      "notes": "Стандартная конфигурация Sway.",
+      "package_manifest": "profiles/window-managers/vanilla/sway.packages"
     },
     {
       "id": "sway-antld",
@@ -165,7 +168,8 @@
       "source": "https://github.com/i3/i3",
       "revision": null,
       "license": "upstream",
-      "notes": "Стандартная конфигурация i3."
+      "notes": "Стандартная конфигурация i3.",
+      "package_manifest": "profiles/window-managers/vanilla/i3.packages"
     },
     {
       "id": "i3-feel2code",
@@ -195,7 +199,8 @@
       "source": "https://github.com/danakj/openbox",
       "revision": null,
       "license": "upstream",
-      "notes": "Стандартная конфигурация Openbox."
+      "notes": "Стандартная конфигурация Openbox.",
+      "package_manifest": "profiles/window-managers/vanilla/openbox.packages"
     },
     {
       "id": "openbox-tchanhtinh",
