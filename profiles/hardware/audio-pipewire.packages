@@ -1,0 +1,8 @@
+alsa-utils
+alsa-ucm-conf
+pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+wireplumber
+pavucontrol
