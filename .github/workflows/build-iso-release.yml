@@ -46,12 +46,13 @@ jobs:
           set -Eeuo pipefail
           mkdir -p "$GITHUB_WORKSPACE/out"
           docker pull archlinux:latest
-          docker run --rm --privileged --security-opt seccomp=unconfined \
+          docker run --rm --privileged --security-opt seccomp=unconfined --security-opt apparmor=unconfined \
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
             -e OUT_DIR=/workspace/out \
             -e WORK_DIR=/tmp/red-graphite-archiso \
             archlinux:latest bash -Eeuo pipefail -c '
+              unshare -Ur true || { echo "ERROR: user namespaces are blocked inside the Arch build container" >&2; exit 1; }
               pacman -Syu --noconfirm
               pacman -S --needed --noconfirm archiso shellcheck python
               useradd --create-home --uid 1001 builder
