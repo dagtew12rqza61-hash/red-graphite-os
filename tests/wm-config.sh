@@ -27,10 +27,16 @@ bash "$SCRIPT" seed openbox
 [[ "$(cat "$XDG_CONFIG_HOME/sway/config")" == sway-default ]]
 [[ "$(cat "$XDG_CONFIG_HOME/i3/config")" == i3-default ]]
 [[ "$(cat "$XDG_CONFIG_HOME/openbox/rc.xml")" == openbox-rc ]]
+[[ "$(cat "$HOME/.sway/config")" == sway-legacy ]]
+[[ "$(cat "$HOME/.i3/config")" == i3-legacy ]]
 
 printf 'user-custom\n' > "$XDG_CONFIG_HOME/mango/config.conf"
 bash "$SCRIPT" seed mangowm
 [[ "$(cat "$XDG_CONFIG_HOME/mango/config.conf")" == user-custom ]]
+
+mkdir -p "$HOME/.sway" "$HOME/.i3"
+printf 'sway-legacy\\n' > "$HOME/.sway/config"
+printf 'i3-legacy\\n' > "$HOME/.i3/config"
 
 bash "$SCRIPT" backup > "$TMP/backup.log"
 ARCHIVE="$(sed -n 's/^.*Backup created: //p' "$TMP/backup.log")"
