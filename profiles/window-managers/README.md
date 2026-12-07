@@ -26,6 +26,8 @@
 - [ML4W](https://github.com/mylinuxforwork/dotfiles) — полноценный desktop-профиль, GPL-3.0.
 - [HyDE](https://github.com/HyDE-Project/HyDE) — готовое тематическое окружение, GPL-3.0.
 - [end-4](https://github.com/end-4/dots-hyprland) — Quickshell и расширенная оболочка, GPL-3.0; проверить требование Hyprland 0.55+.
+- [TylerDurham/my-hyprland](https://github.com/TylerDurham/my-hyprland) — заявлена MIT; ручное развёртывание, но широкий набор зависимостей и install.sh требуют аудита.
+- [Lowband21/hyprdots](https://github.com/Lowband21/hyprdots) — ручное копирование; лицензия не обнаружена, только справочный кандидат.
 - RED GRAPHITE — собственный вариант, будет разработан отдельно.
 - Чистый Hyprland.
 
@@ -43,6 +45,7 @@
 
 ### i3
 - [i3config](https://github.com/feel2code/i3config) — заявлена MIT; доступность и revision необходимо перепроверить.
+- [i3wm-minimal-setup](https://github.com/quadeer2003/i3wm-minimal-setup) — лицензия не обнаружена; инструкции используют удалённые shell-команды, не распространять.
 - RED GRAPHITE.
 - Чистый i3.
 
