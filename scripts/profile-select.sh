@@ -298,6 +298,7 @@ configure_profile() {
   [[ "$target" == /* && -d "$target" ]] || fail "Target root must be an existing absolute directory"
   service="$(display_manager "$kind" "$id")"
   command -v systemctl >/dev/null 2>&1 || fail "systemctl is required"
+  systemctl --root "$target" enable NetworkManager.service >/dev/null || fail "Failed to enable NetworkManager.service in target root"
   systemctl --root "$target" enable "$service" >/dev/null || fail "Failed to enable $service in target root"
   if [[ "$kind" == wm ]]; then
     [[ -n "$username" ]] || fail "WM configuration requires the target username"
