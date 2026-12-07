@@ -240,7 +240,7 @@ apply_wm_config() {
   home_real="$(realpath -e -- "$home_path")"
   [[ "$home_real" == "$target_real/home/"* ]] || fail "Target user home resolves outside the target root"
   home_path="$home_real"
-  for path in "$home_path/.config" "$home_path/.local" "$home_path/.local/state"; do
+  for path in "$home_path/.config" "$home_path/.local" "$home_path/.local/state" "$home_path/.local/state/red-graphite-os" "$home_path/.local/state/red-graphite-os/backups" "$home_path/.local/state/red-graphite-os/backups/window-managers"; do
     [[ ! -L "$path" ]] || fail "Refusing to write through a symlink in target home: $path"
     mkdir -p "$path"
     [[ "$(realpath -e -- "$path")" == "$home_path/"* ]] || fail "Target user directory resolves outside home: $path"
