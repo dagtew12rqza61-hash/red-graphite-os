@@ -6,6 +6,8 @@ mkinitcpio
 mkinitcpio-archiso
 arch-install-scripts
 archinstall
+dialog
+python
 sudo
 git
 vim
