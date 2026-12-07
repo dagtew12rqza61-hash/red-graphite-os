@@ -200,7 +200,7 @@ install_profile() {
     fail "Failed to generate target /etc/fstab; check that root and boot partitions are mounted"
   fi
   if [[ -f "$target/etc/fstab" ]]; then
-    cp -a -- "$target/etc/fstab" "$target/etc/fstab.red-graphite-backup"
+    cp -a -- "$target/etc/fstab" "$target/etc/fstab.red-graphite-backup.$(date -u +%Y%m%dT%H%M%SZ)"
   fi
   install -m 644 "$fstab_tmp" "$target/etc/fstab"
   rm -f "$fstab_tmp"
@@ -240,6 +240,11 @@ apply_wm_config() {
   home_real="$(realpath -e -- "$home_path")"
   [[ "$home_real" == "$target_real/home/"* ]] || fail "Target user home resolves outside the target root"
   home_path="$home_real"
+  for path in "$home_path/.config" "$home_path/.local"; do
+    [[ ! -L "$path" ]] || fail "Refusing to write through a symlink in target home: $path"
+    mkdir -p "$path"
+    [[ "$(realpath -e -- "$path")" == "$home_path/"* ]] || fail "Target user directory resolves outside home: $path"
+  done
   wm="${preset_id%-vanilla}"
   [[ "$wm" != "$preset_id" ]] || wm="$(python3 - "$CATALOG" "$preset_id" <<'PY'
 import json, pathlib, sys
@@ -296,7 +301,7 @@ PY
     i3) path="$home_path/.config/i3" ;;
     openbox) path="$home_path/.config/openbox" ;;
   esac
-  [[ ! -e "$path" ]] || chown -R "$uid:$gid" "$path"
+  if [[ -e "$path" && ! -L "$path" ]]; then chown -R "$uid:$gid" "$path"; fi
 }
 
 
