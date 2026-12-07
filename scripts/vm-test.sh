@@ -6,16 +6,16 @@ usage() {
   cat <<'USAGE'
 Usage:
   vm-test.sh create-disk <disk.qcow2> [size]
-  vm-test.sh live <image.iso>
-  vm-test.sh installed <disk.qcow2>
+  vm-test.sh live <image.iso> [--uefi]
+  vm-test.sh installed <disk.qcow2> [--uefi]
 
 QEMU test profile:
   4 GiB RAM, 2 vCPUs, virtio graphics/network, USB keyboard and tablet mouse.
   KVM is used when available; otherwise QEMU falls back to TCG.
+  Add --uefi to use OVMF firmware for UEFI boot tests.
 USAGE
 }
 
-command -v qemu-system-x86_64 >/dev/null 2>&1 || fail "qemu-system-x86_64 is required"
 action="${1:-}"
 case "$action" in
   create-disk)
@@ -28,20 +28,40 @@ case "$action" in
     qemu-img create -f qcow2 "$disk" "$size"
     ;;
   live|installed)
-    [[ $# -eq 2 ]] || fail "$action requires one image path"
+    [[ $# -ge 2 && $# -le 3 ]] || fail "$action requires an image path and optional --uefi"
+    command -v qemu-system-x86_64 >/dev/null 2>&1 || fail "qemu-system-x86_64 is required"
     media="$2"
     [[ -f "$media" ]] || fail "Image not found: $media"
+    uefi=0
+    if [[ "${3:-}" == "--uefi" ]]; then uefi=1; elif [[ $# -eq 3 ]]; then fail "Unknown option: $3"; fi
     if [[ -w /dev/kvm ]]; then
       accel=(-enable-kvm)
     else
       accel=(-accel tcg)
       printf 'WARN: KVM is unavailable; using software emulation.\n' >&2
     fi
+    firmware=()
+    vars_file=""
+    if (( uefi == 1 )); then
+      code=""
+      vars=""
+      for candidate in /usr/share/edk2/x64/OVMF_CODE.4m.fd /usr/share/edk2/x64/OVMF_CODE.fd /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd; do
+        if [[ -f "$candidate" ]]; then code="$candidate"; break; fi
+      done
+      for candidate in /usr/share/edk2/x64/OVMF_VARS.4m.fd /usr/share/edk2/x64/OVMF_VARS.fd /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/OVMF/OVMF_VARS.fd; do
+        if [[ -f "$candidate" ]]; then vars="$candidate"; break; fi
+      done
+      [[ -n "$code" && -n "$vars" ]] || fail "OVMF firmware not found; install edk2-ovmf (Arch) or ovmf (Debian/Ubuntu)"
+      vars_file="$(mktemp)"
+      cp "$vars" "$vars_file"
+      firmware=(-drive "if=pflash,format=raw,readonly=on,file=$code" -drive "if=pflash,format=raw,file=$vars_file")
+    fi
     common=(
       -machine q35
       -m 4096
       -smp 2
       "${accel[@]}"
+      "${firmware[@]}"
       -device virtio-vga
       -device qemu-xhci
       -device usb-kbd
@@ -50,9 +70,14 @@ case "$action" in
       -device "virtio-net-pci,netdev=net0"
     )
     if [[ "$action" == live ]]; then
-      exec qemu-system-x86_64 "${common[@]}" -cdrom "$media" -boot order=d -snapshot
+      qemu-system-x86_64 "${common[@]}" -cdrom "$media" -boot order=d -snapshot
+      status=$?
+    else
+      qemu-system-x86_64 "${common[@]}" -drive "file=$media,if=virtio,format=qcow2"
+      status=$?
     fi
-    exec qemu-system-x86_64 "${common[@]}" -drive "file=$media,if=virtio,format=qcow2"
+    [[ -z "$vars_file" ]] || rm -f "$vars_file"
+    exit "$status"
     ;;
   -h|--help|help|"") usage ;;
   *) usage >&2; fail "Unknown command: $action" ;;
