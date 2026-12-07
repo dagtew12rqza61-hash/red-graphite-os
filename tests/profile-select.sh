@@ -66,7 +66,6 @@ printf 'UUID=test / ext4 defaults 0 1\n'
 GENFSTAB
 cat > "$TMP/bin/chroot" <<'CHROOT'
 #!/usr/bin/env bash
-root="$1"
 shift
 case "$1" in
   id) exit 1 ;;
@@ -140,22 +139,7 @@ else
 fi
 grep -q 'useradd -m -G wheel,audio,video,storage' "$RG_CHROOT_LOG"
 grep -q 'newuser:StrongPass123' "$RG_PASSWORD_LOG"
-grep -q '^%wheel ALL=(ALL:ALL) ALL "$TMP/outside-state"
-ln -s "$TMP/outside-state" "$TMP/target/home/eviluser/.local/state/red-graphite-os"
-if (( EUID == 0 )); then
-  if PATH="$TMP/bin:$PATH" bash "$SCRIPT" configure "$TMP/target" wm sway-vanilla eviluser >/dev/null 2>&1; then
-    printf 'Backup path symlink escape was unexpectedly accepted.\n' >&2
-    exit 1
-  fi
-else
-  if sudo env PATH="$TMP/bin:$PATH" RG_SYSTEMCTL_LOG="$RG_SYSTEMCTL_LOG" bash "$SCRIPT" configure "$TMP/target" wm sway-vanilla eviluser >/dev/null 2>&1; then
-    printf 'Backup path symlink escape was unexpectedly accepted.\n' >&2
-    exit 1
-  fi
-fi
-
-printf 'Profile selection tests passed.\n'
- "$TMP/target/etc/sudoers.d/10-wheel"
+grep -q '^%wheel ALL=(ALL:ALL) ALL$' "$TMP/target/etc/sudoers.d/10-wheel"
 [[ "$(stat -c '%a' "$TMP/target/etc/sudoers.d/10-wheel")" == 440 ]]
 
 mkdir -p "$TMP/target/home/eviluser/.local/state" "$TMP/outside-state"
