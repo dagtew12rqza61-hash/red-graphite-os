@@ -20,6 +20,7 @@ done
 [[ -f "$PROFILE/grub/grub.cfg" ]] || fail "Missing UEFI GRUB configuration"
 
 bash -n "$PROFILE/profiledef.sh"
+bash -n "$PROFILE/airootfs/usr/local/bin/rg-installer"
 
 while IFS= read -r manifest; do
   [[ -f "$manifest" ]] || continue
@@ -46,7 +47,7 @@ for script in "$ROOT"/scripts/*.sh "$ROOT"/tests/*.sh; do
 done
 
 if command -v shellcheck >/dev/null 2>&1; then
-  shellcheck "$ROOT/scripts/"*.sh "$ROOT/tests/"*.sh "$ROOT/profile/airootfs/usr/local/bin/rg-installer"
+  shellcheck "$ROOT/scripts/"*.sh "$ROOT/tests/"*.sh "$ROOT/profile/airootfs/usr/local/bin/rg-installer" "$ROOT/profile/airootfs/usr/share/red-graphite-os/scripts/"*.sh
 else
   printf 'WARN: shellcheck is not installed; skipped shell lint.\n' >&2
 fi
@@ -59,6 +60,17 @@ scripts/wm-config.sh:profile/airootfs/usr/share/red-graphite-os/scripts/wm-confi
 scripts/installer-wizard.sh:profile/airootfs/usr/share/red-graphite-os/scripts/installer-wizard.sh
 profiles/common/base.packages:profile/airootfs/usr/share/red-graphite-os/profiles/common/base.packages
 profiles/window-managers/catalog.json:profile/airootfs/usr/share/red-graphite-os/profiles/window-managers/catalog.json
+profiles/desktops/kde-plasma.packages:profile/airootfs/usr/share/red-graphite-os/profiles/desktops/kde-plasma.packages
+profiles/desktops/gnome.packages:profile/airootfs/usr/share/red-graphite-os/profiles/desktops/gnome.packages
+profiles/desktops/xfce.packages:profile/airootfs/usr/share/red-graphite-os/profiles/desktops/xfce.packages
+profiles/desktops/lxqt.packages:profile/airootfs/usr/share/red-graphite-os/profiles/desktops/lxqt.packages
+profiles/desktops/cinnamon.packages:profile/airootfs/usr/share/red-graphite-os/profiles/desktops/cinnamon.packages
+profiles/desktops/mate.packages:profile/airootfs/usr/share/red-graphite-os/profiles/desktops/mate.packages
+profiles/window-managers/vanilla/hyprland.packages:profile/airootfs/usr/share/red-graphite-os/profiles/window-managers/vanilla/hyprland.packages
+profiles/window-managers/vanilla/mangowm.packages:profile/airootfs/usr/share/red-graphite-os/profiles/window-managers/vanilla/mangowm.packages
+profiles/window-managers/vanilla/sway.packages:profile/airootfs/usr/share/red-graphite-os/profiles/window-managers/vanilla/sway.packages
+profiles/window-managers/vanilla/i3.packages:profile/airootfs/usr/share/red-graphite-os/profiles/window-managers/vanilla/i3.packages
+profiles/window-managers/vanilla/openbox.packages:profile/airootfs/usr/share/red-graphite-os/profiles/window-managers/vanilla/openbox.packages
 ASSETS
 
 
