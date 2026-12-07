@@ -2,7 +2,7 @@
 
 ## Installer UI
 
-The live ISO includes a Zenity-based graphical wizard. Launch **RED GRAPHITE OS Installer** from the live desktop application menu, or run `rg-installer` from a terminal.
+The live ISO autologs into a temporary root XFCE session on tty1 and starts Xorg. This is limited to the disposable live environment; it does not change the installed DE. The ISO includes a Zenity-based graphical wizard. Launch **RED GRAPHITE OS Installer** from the live desktop application menu, or run `rg-installer` from a terminal.
 
 Run it from the live desktop. The wizard requests administrator access through sudo and keeps its GUI in the logged-in user's session.
 
@@ -51,8 +51,10 @@ The QEMU launcher provides virtio graphics/network, USB keyboard and USB tablet 
 
 ```bash
 bash scripts/vm-test.sh live out/red-graphite-os.iso
+bash scripts/vm-test.sh live out/red-graphite-os.iso --uefi
 bash scripts/vm-test.sh create-disk /tmp/red-graphite-test.qcow2 32G
 bash scripts/vm-test.sh installed /tmp/red-graphite-test.qcow2
+bash scripts/vm-test.sh installed /tmp/red-graphite-test.qcow2 --uefi
 ```
 
 For the installed-system test, install the ISO into the created qcow2 disk first. The launcher does not automate disk partitioning or the OS installation.
