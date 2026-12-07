@@ -57,7 +57,7 @@ jobs:
               pacman-key --populate archlinux
               pacman -Sy --noconfirm archlinux-keyring
               pacman -Syu --noconfirm
-              pacman -S --needed --noconfirm archiso shellcheck python diffutils
+              pacman -S --needed --noconfirm archiso shellcheck python diffutils grub
               install -d -m 0755 /workspace/out /tmp/red-graphite-archiso
               ./scripts/build-iso.sh
             ' 2>&1 | tee "$GITHUB_WORKSPACE/out/build.log"
@@ -70,17 +70,17 @@ jobs:
           shopt -s nullglob
           images=(out/*.iso)
           if (( ${#images[@]} != 1 )); then
-            printf 'Expected exactly one ISO, found %s\n' "${#images[@]}" >&2
-            find out -maxdepth 2 -type f -printf '%p %s bytes\n' || true
+            printf 'Expected exactly one ISO, found %s\\n' "${#images[@]}" >&2
+            find out -maxdepth 2 -type f -printf '%p %s bytes\\n' || true
             exit 1
           fi
           sha256sum "${images[0]}" | tee out/SHA256SUMS
-          printf 'iso_path=%s\n' "${images[0]}" >> "$GITHUB_OUTPUT"
-          printf 'source_commit=%s\n' "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          printf 'iso_path=%s\\n' "${images[0]}" >> "$GITHUB_OUTPUT"
+          printf 'source_commit=%s\\n' "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
           {
-            printf 'Source commit: %s\n' "$GITHUB_SHA"
-            printf 'Workflow run: %s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            printf 'ISO: %s\n' "${images[0]}"
+            printf 'Source commit: %s\\n' "$GITHUB_SHA"
+            printf 'Workflow run: %s\\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            printf 'ISO: %s\\n' "${images[0]}"
             printf 'SHA-256: '
             sha256sum "${images[0]}" | cut -d ' ' -f1
           } > out/BUILD-INFO.txt
