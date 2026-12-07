@@ -79,4 +79,4 @@ Complete this checklist separately for each DE and WM preset before marking it v
 - [ ] Logout and reboot work.
 - [ ] No pre-existing WM config was overwritten; backup can be restored.
 
-A passing package/session metadata check is not a VM acceptance result. Do not mark a preset verified until the full manual checklist has passed on a clean virtual machine.
+A passing package/session metadata check is not a VM acceptance result. Do not mark a preset verified until the full manual checklist has passed on a clean virtual machine. See [VERIFICATION-GATE.md](VERIFICATION-GATE.md) for the mandatory evidence format and automated catalog gate. A `verified` catalog entry without complete BIOS, UEFI, installation, login, desktop, keyboard, mouse, audio, network and reboot evidence is rejected by `scripts/validate.sh`.
