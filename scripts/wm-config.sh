@@ -149,7 +149,7 @@ validate_archive() {
 }
 
 restore_backup() {
-  local requested="$1" archive entry rel
+  local requested="$1" archive entry rel path found_current=0
   [[ -f "$requested" ]] || fail "Backup archive not found: $requested"
   archive="$(realpath -e -- "$requested")"
   local backup_real
@@ -157,8 +157,19 @@ restore_backup() {
   [[ "$archive" == "$backup_real/"* ]] || fail "Restore accepts only backups created in: $BACKUP_ROOT"
   validate_archive "$archive"
 
-  info "Creating a safety backup before restore"
-  backup_configs
+  while IFS= read -r path; do
+    if [[ -e "$path" || -L "$path" ]]; then
+      found_current=1
+      break
+    fi
+  done < <(all_config_dirs)
+
+  if (( found_current == 1 )); then
+    info "Creating a safety backup before restore"
+    backup_configs
+  else
+    info "No current WM configs found; safety backup skipped"
+  fi
 
   while IFS= read -r entry; do
     entry="${entry%/}"
