@@ -1,0 +1,16 @@
+base
+linux
+linux-firmware
+networkmanager
+sudo
+nano
+less
+man-db
+mesa
+pipewire
+pipewire-pulse
+wireplumber
+polkit
+xdg-utils
+xdg-user-dirs
+udisks2

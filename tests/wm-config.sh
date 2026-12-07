@@ -17,7 +17,8 @@ printf 'i3-default\n' > "$RG_WM_SYSTEM_CONFIG_ROOT/etc/i3/config"
 printf 'openbox-rc\n' > "$RG_WM_SYSTEM_CONFIG_ROOT/etc/xdg/openbox/rc.xml"
 
 SCRIPT="$ROOT/scripts/wm-config.sh"
-bash "$SCRIPT" list | grep -qx openbox
+WM_LIST="$(bash "$SCRIPT" list)"
+grep -qx openbox <<< "$WM_LIST"
 bash "$SCRIPT" seed hyprland
 bash "$SCRIPT" seed mangowm
 bash "$SCRIPT" seed sway

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=RED GRAPHITE OS Installer
+Comment=Install one selected desktop environment or window manager
+Exec=rg-installer
+Icon=system-software-install
+Terminal=false
+Categories=System;

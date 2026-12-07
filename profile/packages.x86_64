@@ -6,6 +6,8 @@ mkinitcpio
 mkinitcpio-archiso
 arch-install-scripts
 archinstall
+zenity
+python
 sudo
 git
 vim

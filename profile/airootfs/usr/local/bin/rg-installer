@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+exec bash /usr/share/red-graphite-os/scripts/installer-wizard.sh "$@"
