@@ -37,7 +37,8 @@ for wm in hyprland mangowm sway i3 openbox; do
   [[ ! -e "$ROOT/profiles/desktops/$wm.packages" ]] || fail "Window-manager manifest must not live in profiles/desktops: $wm"
 done
 
-for script in "$ROOT"/scripts/*.sh; do
+for script in "$ROOT"/scripts/*.sh "$ROOT"/tests/*.sh; do
+  [[ -f "$script" ]] || continue
   bash -n "$script"
 done
 
@@ -95,6 +96,10 @@ for item in presets:
             raise SystemExit(f"Vanilla manifest for {item['id']} must contain exactly one upstream WM package")
 print(f"Validated {len(presets)} window-manager presets.")
 PY
+fi
+
+if [[ -f "$ROOT/tests/profile-select.sh" ]]; then
+  bash "$ROOT/tests/profile-select.sh"
 fi
 
 if [[ -f "$ROOT/tests/wm-config.sh" ]]; then
